@@ -1,0 +1,21 @@
+# Build and test on Windows on every push and pull request (with the shared code from the submodule).
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build AppBar.slnx -c Release
+      # not --no-build: the solution does not build the shared tests, and --no-build would then run nothing
+      - run: dotnet test external/kindtools-common/tests/Kindtools.Common.Tests -c Release
+      - run: dotnet test tests/AppBar.Tests -c Release --no-build

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "maxScale": 1.7,
+  "waveRange": 2.5,
+  "revealDelayMs": 150,
+  "hideDelayMs": 350,
+  "hideInFullscreen": true,
+  "items": [
+    { "id": "00000000000000000000000000000001", "kind": "Program", "parsingName": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "displayName": "Chrome" },
+    { "id": "00000000000000000000000000000002", "kind": "Program", "parsingName": "C:\\Windows\\System32\\notepad.exe", "displayName": "Notatnik" },
+    { "id": "00000000000000000000000000000003", "kind": "Program", "parsingName": "C:\\Windows\\System32\\calc.exe", "displayName": "Kalkulator" },
+    { "id": "00000000000000000000000000000004", "kind": "Program", "parsingName": "C:\\Windows\\System32\\mspaint.exe", "displayName": "Paint" },
+    { "id": "00000000000000000000000000000005", "kind": "Program", "parsingName": "C:\\Windows\\System32\\cmd.exe", "displayName": "Wiersz polecenia" },
+    { "id": "00000000000000000000000000000006", "kind": "Program", "parsingName": "C:\\Windows\\System32\\taskmgr.exe", "displayName": "Menedżer zadań" },
+    { "id": "00000000000000000000000000000007", "kind": "Separator", "parsingName": "", "displayName": "" },
+    { "id": "00000000000000000000000000000008", "kind": "Folder", "parsingName": "{USERPROFILE}\\Documents", "displayName": "Dokumenty" },
+    { "id": "00000000000000000000000000000009", "kind": "Folder", "parsingName": "{USERPROFILE}\\Downloads", "displayName": "Pobrane" },
+    { "id": "0000000000000000000000000000000a", "kind": "Folder", "parsingName": "C:\\Windows", "displayName": "Windows" },
+    { "id": "0000000000000000000000000000000b", "kind": "Folder", "parsingName": "C:\\Program Files", "displayName": "Program Files" }
+  ]
+}

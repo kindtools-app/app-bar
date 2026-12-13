@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_CheckFailed" xml:space="preserve"><value>Couldn't reach GitHub. Check your internet connection and try again.</value></data>
+  <data name="About_CheckNow" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="About_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="About_Close" xml:space="preserve"><value>Close</value></data>
+  <data name="About_Copyright" xml:space="preserve"><value>© 2026 {0}. Licensed under {1}.</value></data>
+  <data name="About_Downloading" xml:space="preserve"><value>Downloading… {0}%</value></data>
+  <data name="About_EditionPortable" xml:space="preserve"><value>portable</value></data>
+  <data name="About_EditionStandard" xml:space="preserve"><value>standard</value></data>
+  <data name="About_EditionStore" xml:space="preserve"><value>Microsoft Store</value></data>
+  <data name="About_InstallErrorDownload" xml:space="preserve"><value>Download failed. Check your internet connection and try again.</value></data>
+  <data name="About_InstallErrorFolder" xml:space="preserve"><value>Can't write to the app's folder. Get the new version from the release page.</value></data>
+  <data name="About_InstallErrorOther" xml:space="preserve"><value>Couldn't install the update. Get the new version from the release page.</value></data>
+  <data name="About_InstallErrorVerify" xml:space="preserve"><value>The download failed the security check and was deleted. Get the new version from the release page.</value></data>
+  <data name="About_InstallRestart" xml:space="preserve"><value>Install and restart</value></data>
+  <data name="About_Installing" xml:space="preserve"><value>Installing…</value></data>
+  <data name="About_License" xml:space="preserve"><value>License</value></data>
+  <data name="About_OpenReleasePage" xml:space="preserve"><value>Open release page</value></data>
+  <data name="About_Privacy" xml:space="preserve"><value>Privacy policy</value></data>
+  <data name="About_ReportProblem" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="About_Skip" xml:space="preserve"><value>Skip this version</value></data>
+  <data name="About_SupportButton" xml:space="preserve"><value>Support on Ko-fi</value></data>
+  <data name="About_Tagline" xml:space="preserve"><value>Your favourite programs and folders, one move of the mouse away. Free, no ads, no tracking.</value></data>
+  <data name="About_Title" xml:space="preserve"><value>About App Bar</value></data>
+  <data name="About_UpToDate" xml:space="preserve"><value>You have the latest version.</value></data>
+  <data name="About_UpdateAvailable" xml:space="preserve"><value>Version {0} is available.</value></data>
+  <data name="About_UpdatesHint" xml:space="preserve"><value>Look for a newer version on GitHub.</value></data>
+  <data name="About_Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Action_Mute" xml:space="preserve"><value>Mute sound</value></data>
+  <data name="Action_MuteMic" xml:space="preserve"><value>Mute microphone</value></data>
+  <data name="Action_Next" xml:space="preserve"><value>Next track</value></data>
+  <data name="Action_NoMic" xml:space="preserve"><value>No microphone</value></data>
+  <data name="Action_NoSpeaker" xml:space="preserve"><value>No speakers or headphones</value></data>
+  <data name="Action_PlayPause" xml:space="preserve"><value>Play / pause</value></data>
+  <data name="Action_Previous" xml:space="preserve"><value>Previous track</value></data>
+  <data name="Action_Unmute" xml:space="preserve"><value>Sound muted · click to unmute</value></data>
+  <data name="Action_UnmuteMic" xml:space="preserve"><value>Microphone muted · click to unmute</value></data>
+  <data name="Balloon_UpdateText" xml:space="preserve"><value>Click here to see what's new and install it.</value></data>
+  <data name="Balloon_UpdateTitle" xml:space="preserve"><value>App Bar {0} is available</value></data>
+  <data name="Balloon_UpdatedText" xml:space="preserve"><value>Version {0} is installed.</value></data>
+  <data name="Balloon_UpdatedTitle" xml:space="preserve"><value>App Bar updated</value></data>
+  <data name="Bar_EmptyHint" xml:space="preserve"><value>Drag a program or folder here</value></data>
+  <data name="Edit_AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="Edit_Arguments" xml:space="preserve"><value>Command-line arguments</value></data>
+  <data name="Edit_ArgumentsHint" xml:space="preserve"><value>E.g. --profile work, or a file path in quotes.</value></data>
+  <data name="Edit_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Edit_Icon" xml:space="preserve"><value>Icon</value></data>
+  <data name="Edit_IconChange" xml:space="preserve"><value>Change…</value></data>
+  <data name="Edit_IconDefault" xml:space="preserve"><value>Default</value></data>
+  <data name="Edit_IconFilter" xml:space="preserve"><value>Icons, images and programs</value></data>
+  <data name="Edit_IconFromItem" xml:space="preserve"><value>From the program</value></data>
+  <data name="Edit_IconPickTitle" xml:space="preserve"><value>Choose an icon</value></data>
+  <data name="Edit_Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Edit_NameHint" xml:space="preserve"><value>Leave empty to use the name from Windows.</value></data>
+  <data name="Edit_RunAsAdmin" xml:space="preserve"><value>Run as administrator</value></data>
+  <data name="Edit_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Edit_SaveError" xml:space="preserve"><value>Couldn't save: the settings file is busy. Try again.</value></data>
+  <data name="Edit_Title" xml:space="preserve"><value>Edit item</value></data>
+  <data name="Error_Launch" xml:space="preserve"><value>Couldn't start: {0}</value></data>
+  <data name="Error_NotFound" xml:space="preserve"><value>Not found: {0}</value></data>
+  <data name="Error_SaveBar" xml:space="preserve"><value>Couldn't save changes to the bar: the settings file is busy.</value></data>
+  <data name="Error_SaveLast" xml:space="preserve"><value>Couldn't save the last change: the settings file is busy.</value></data>
+  <data name="Error_SettingsWindow" xml:space="preserve"><value>Couldn't open the settings window.</value></data>
+  <data name="Error_Startup" xml:space="preserve"><value>Could not change the Windows startup setting.</value></data>
+  <data name="Language_System" xml:space="preserve"><value>Windows language</value></data>
+  <data name="Menu_About" xml:space="preserve"><value>About App Bar</value></data>
+  <data name="Menu_AddSeparator" xml:space="preserve"><value>Add separator</value></data>
+  <data name="Menu_AddTile" xml:space="preserve"><value>Add tile</value></data>
+  <data name="Menu_Edit" xml:space="preserve"><value>Edit…</value></data>
+  <data name="Menu_Exit" xml:space="preserve"><value>Exit</value></data>
+  <data name="Menu_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Menu_RemoveSeparator" xml:space="preserve"><value>Remove separator</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Settings…</value></data>
+  <data name="Menu_TileControls" xml:space="preserve"><value>Controls</value></data>
+  <data name="Menu_TileKindtools" xml:space="preserve"><value>Kindtools apps on this PC</value></data>
+  <data name="Settings_AboutButton" xml:space="preserve"><value>About App Bar</value></data>
+  <data name="Settings_AccentColor" xml:space="preserve"><value>Accent color</value></data>
+  <data name="Settings_CheckUpdates" xml:space="preserve"><value>Check for updates automatically</value></data>
+  <data name="Settings_CheckUpdatesTip" xml:space="preserve"><value>Once a day App Bar asks GitHub whether a newer version exists. Nothing about you or your programs is sent.</value></data>
+  <data name="Settings_Defaults" xml:space="preserve"><value>Restore defaults</value></data>
+  <data name="Settings_DefaultsTip" xml:space="preserve"><value>The sliders go back to their defaults; the accent color and the switches stay as they are.</value></data>
+  <data name="Settings_Fullscreen" xml:space="preserve"><value>Don't show over a full-screen game, video or presentation</value></data>
+  <data name="Settings_General" xml:space="preserve"><value>General</value></data>
+  <data name="Settings_Glass" xml:space="preserve"><value>Glass</value></data>
+  <data name="Settings_HideDelay" xml:space="preserve"><value>Hide delay</value></data>
+  <data name="Settings_HideDelayTip" xml:space="preserve"><value>How long the bar waits after the pointer leaves before it hides.</value></data>
+  <data name="Settings_Icons" xml:space="preserve"><value>Icons</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Settings_LanguageHint" xml:space="preserve"><value>Applies right away.</value></data>
+  <data name="Settings_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Settings_OpacityTip" xml:space="preserve"><value>The lower it is, the more of the wallpaper shows through the glass.</value></data>
+  <data name="Settings_Reveal" xml:space="preserve"><value>Showing and hiding</value></data>
+  <data name="Settings_RevealDelay" xml:space="preserve"><value>Show delay</value></data>
+  <data name="Settings_RevealDelayTip" xml:space="preserve"><value>How long the pointer rests at the top edge before the bar slides out.</value></data>
+  <data name="Settings_Scale" xml:space="preserve"><value>Magnification</value></data>
+  <data name="Settings_ScaleTip" xml:space="preserve"><value>How much the icon under the pointer grows.</value></data>
+  <data name="Settings_StartWithWindows" xml:space="preserve"><value>Start App Bar with Windows</value></data>
+  <data name="Settings_SupportText" xml:space="preserve"><value>App Bar is free. If it saves you a few clicks every day, you can buy me a coffee. It keeps the app going.</value></data>
+  <data name="Settings_Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="Settings_ThemeHint" xml:space="preserve"><value>System follows the Windows app mode.</value></data>
+  <data name="Settings_Tint" xml:space="preserve"><value>Accent tint</value></data>
+  <data name="Settings_TintTip" xml:space="preserve"><value>How strongly the accent color tints the glass; 0 % means no tint.</value></data>
+  <data name="Settings_Title" xml:space="preserve"><value>App Bar settings</value></data>
+  <data name="Settings_Wave" xml:space="preserve"><value>Wave width</value></data>
+  <data name="Settings_WaveTip" xml:space="preserve"><value>How many neighbouring icons grow along with it.</value></data>
+  <data name="Settings_WindowsAccent" xml:space="preserve"><value>Windows accent</value></data>
+  <data name="Startup_ByPolicy" xml:space="preserve"><value>Start-up is controlled by your organization's policy.</value></data>
+  <data name="Startup_DisabledByUser" xml:space="preserve"><value>Start-up was turned off in Task Manager. Turn it back on there: Task Manager → Startup apps → Kindtools App Bar.</value></data>
+  <data name="Startup_TaskMissing" xml:space="preserve"><value>This copy of App Bar can't start with Windows.</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="Theme_System" xml:space="preserve"><value>System</value></data>
+</root>
