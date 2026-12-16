@@ -41,6 +41,8 @@ public partial class EditWindow : Window
         IconPick.Click += (_, _) => PickIcon();
         IconDefault.Click += (_, _) => { iconPath = null; ShowIcon(); };
         SaveButton.Click += (_, _) => Save();
+        // okno działa przez app.Run (nie ShowDialog), więc IsCancel samo go nie zamyka – także klawisz Esc
+        CancelButton.Click += (_, _) => Close();
         Loaded += (_, _) => { NameBox.Focus(); NameBox.SelectAll(); };
     }
 

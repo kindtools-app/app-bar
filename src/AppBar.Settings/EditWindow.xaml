@@ -80,7 +80,7 @@
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
             <Button x:Name="SaveButton" Style="{StaticResource Accent}" Content="{s:Tr Edit_Save}" IsDefault="True" Margin="0,0,8,0" />
-            <Button Style="{StaticResource Button.Standard}" Content="{s:Tr Edit_Cancel}" IsCancel="True" />
+            <Button x:Name="CancelButton" Style="{StaticResource Button.Standard}" Content="{s:Tr Edit_Cancel}" IsCancel="True" />
         </StackPanel>
     </StackPanel>
 </Window>

@@ -14,6 +14,8 @@ Same for every language:
 
 **Version 1.0.0 in the Store:** the first release.
 
+**Version 1.0.1:** icons of items on drives that connect after login (Google Drive) reload on their own; Cancel in the item edit window closes it again.
+
 ---
 
 ## English (en-us)
@@ -24,7 +26,7 @@ Your favourite programs and folders in a glass bar that slides down from the top
 
 **What's new in this version**
 
-First release.
+Icons of items on drives that connect after login (e.g. Google Drive) now appear on their own. Cancel (and Esc) in the item edit window now closes it.
 
 **Description**
 
@@ -69,7 +71,7 @@ Ulubione programy i foldery w szklanym pasku, który wysuwa się z górnej kraw�
 
 **Co nowego w tej wersji**
 
-Pierwsze wydanie.
+Ikony pozycji na dyskach podłączanych po zalogowaniu (np. Google Drive) pojawiają się teraz same. Anuluj (i Esc) w oknie edycji pozycji znów je zamyka.
 
 **Opis**
 
@@ -114,7 +116,7 @@ Ihre Lieblingsprogramme und -ordner in einer Glasleiste, die vom oberen Bildschi
 
 **Neuerungen in dieser Version**
 
-Erste Version.
+Symbole von Einträgen auf Laufwerken, die erst nach der Anmeldung verbunden werden (z. B. Google Drive), erscheinen jetzt von selbst. „Abbrechen“ (und Esc) im Bearbeitungsfenster schließt es wieder.
 
 **Beschreibung**
 
@@ -159,7 +161,7 @@ Vos programmes et dossiers préférés dans une barre de verre qui descend du ha
 
 **Nouveautés de cette version**
 
-Première version.
+Les icônes des éléments situés sur des lecteurs connectés après l'ouverture de session (par ex. Google Drive) s'affichent désormais d'elles-mêmes. « Annuler » (et Échap) ferme à nouveau la fenêtre de modification.
 
 **Description**
 
@@ -204,7 +206,7 @@ Tus programas y carpetas favoritos en una barra de cristal que baja desde el bor
 
 **Novedades de esta versión**
 
-Primera versión.
+Los iconos de los elementos en unidades que se conectan después de iniciar sesión (p. ej., Google Drive) ahora aparecen solos. «Cancelar» (y Esc) vuelve a cerrar la ventana de edición.
 
 **Descripción**
 
@@ -249,7 +251,7 @@ I tuoi programmi e cartelle preferiti in una barra di vetro che scende dal bordo
 
 **Novità di questa versione**
 
-Prima versione.
+Le icone degli elementi su unità collegate dopo l'accesso (ad es. Google Drive) ora compaiono da sole. «Annulla» (ed Esc) chiude di nuovo la finestra di modifica.
 
 **Descrizione**
 

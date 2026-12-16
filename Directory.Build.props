@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en;pl;de;fr;es;it</SatelliteResourceLanguages>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Company>Kindtools</Company>
     <Product>Kindtools App Bar</Product>
     <Copyright>© 2026 Kindtools. PolyForm Strict License 1.0.0.</Copyright>

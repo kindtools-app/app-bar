@@ -47,6 +47,7 @@ internal sealed class BarController : IDisposable
     private float shownWidth, targetWidth;
 
     private AppSettings settings;
+    private readonly long startedMs = Environment.TickCount64;
 
     // stan kafelków akcji (wyciszenie) pokazany na pasku; sprawdzany przy wysuwaniu, w tle
     private readonly Dictionary<string, BarActionState> actionStates = new(StringComparer.OrdinalIgnoreCase);
@@ -106,6 +107,14 @@ internal sealed class BarController : IDisposable
         // Windows po cichu zdejmuje hak po przytkaniu wątku UI: strażnik zakłada go wtedy ponownie
         bar.HookCheck += () => mouse.CheckAlive();
         bar.StartHookCheck(3000);
+
+        // dysk podłączony po starcie (np. Google Drive po zalogowaniu): kafelki ze znakiem zapytania dostają ikony
+        bar.DriveRetry += () =>
+        {
+            if (!RetryMissingIcons()) bar.ScheduleDriveRetry(500); // przesuwanie, menu, animacja – za chwilę
+        };
+        bar.IconPoll += OnIconPoll;
+        if (MissingIcons().Count > 0) bar.StartIconPoll(IconRetry.PollIntervalMs);
 
         drop = new DropTarget(bar.ContentHwnd, () => bar.IconPixelSize * 2);
         drop.DraggingChanged += dragging =>
@@ -352,6 +361,47 @@ internal sealed class BarController : IDisposable
         }).ToList();
         ShowItems(icons);
         if (readDisk) mouse?.Reinstall();
+    }
+
+    /// <summary>Indeksy kafelków, które powinny mieć ikonę z dysku, a pokazują znak zapytania.</summary>
+    private IReadOnlyList<int> MissingIcons()
+    {
+        var icons = bar.Icons;
+        return IconRetry.Missing(settings.Items.Select(i => i.Kind).ToList(), icons.Select(ic => ic != null).ToList());
+    }
+
+    /// <summary>Takt po starcie: próba co kilka sekund przez pierwsze 2 minuty, dopóki czegoś brakuje.</summary>
+    private void OnIconPoll()
+    {
+        RetryMissingIcons(); // zajęty (przesuwanie, menu) – następny takt
+        if (!IconRetry.KeepPolling(Environment.TickCount64 - startedMs, MissingIcons().Count > 0)) bar.StopIconPoll();
+    }
+
+    /// <summary>
+    /// Ponownie czyta z dysku tylko brakujące ikony; wczytane zostają. Pasek przebudowany tylko, gdy coś się znalazło.
+    /// Zwraca false, gdy pasek był zajęty (przesuwanie ikon, menu, animacja) – wtedy nic nie zrobiono, spróbować później.
+    /// </summary>
+    private bool RetryMissingIcons()
+    {
+        if (dragPhase != DragPhase.None || menuOpen || animating) return false;
+        var todo = MissingIcons();
+        if (todo.Count == 0) return true;
+        int px = bar.IconPixelSize * 2;
+        var icons = bar.Icons.ToList();
+        int recovered = 0;
+        foreach (int i in todo)
+        {
+            var item = settings.Items[i];
+            if (IconLoader.Load(item.ParsingName, item.CustomIconPath, px) is not { } icon) continue;
+            icons[i] = icon;
+            recovered++;
+        }
+        if (recovered == 0) return true;
+        ShowItems(icons);
+        mouse?.Reinstall(); // ikony z dysku mogły trzymać wątek UI dłużej niż limit haka
+        Log.Info($"ikony: wczytano ponownie {recovered} z {todo.Count} brakujących");
+        Wake();
+        return true;
     }
 
     /// <summary>Pozycje z <c>settings.Items</c> z gotowymi ikonami (po przestawieniu – bez czytania z dysku).</summary>
@@ -766,5 +816,6 @@ internal sealed class BarController : IDisposable
         dragIcon.Dispose();
         fullscreen.Dispose();
         bar.KillWakeTimer();
+        bar.StopIconPoll();
     }
 }

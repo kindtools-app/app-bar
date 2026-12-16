@@ -117,7 +117,13 @@ internal sealed unsafe class BarWindow : IDisposable
     /// <summary>Co kilka sekund (<see cref="StartHookCheck"/>): sprawdź, czy hak myszy żyje.</summary>
     public event Action? HookCheck;
 
-    private const nuint RecheckTimerId = 1, WakeTimerId = 2, DisplayTimerId = 3, HookCheckTimerId = 4;
+    /// <summary>Takt sprawdzania brakujących ikon po starcie (<see cref="StartIconPoll"/>).</summary>
+    public event Action? IconPoll;
+
+    /// <summary>Podłączono wolumin (WM_DEVICECHANGE) albo <see cref="ScheduleDriveRetry"/> – po krótkiej chwili.</summary>
+    public event Action? DriveRetry;
+
+    private const nuint RecheckTimerId = 1, WakeTimerId = 2, DisplayTimerId = 3, HookCheckTimerId = 4, IconPollTimerId = 5, DriveRetryTimerId = 6;
     private const uint WmWake = PInvoke.WM_APP + 1;
 
     /// <summary>Prostokąt samego paska (ekran, px) przy obecnym wysunięciu.</summary>
@@ -406,6 +412,14 @@ internal sealed unsafe class BarWindow : IDisposable
 
     /// <summary>Stały timer strażnika haka myszy (<see cref="HookCheck"/>).</summary>
     public void StartHookCheck(uint ms) => PInvoke.SetTimer(content, HookCheckTimerId, ms, null);
+
+    /// <summary>Stały timer sprawdzania brakujących ikon (<see cref="IconPoll"/>).</summary>
+    public void StartIconPoll(uint ms) => PInvoke.SetTimer(content, IconPollTimerId, ms, null);
+
+    public void StopIconPoll() => PInvoke.KillTimer(content, IconPollTimerId);
+
+    /// <summary>Jednorazowe <see cref="DriveRetry"/> po <paramref name="ms"/> ms (zastępuje poprzednie).</summary>
+    public void ScheduleDriveRetry(uint ms) => PInvoke.SetTimer(content, DriveRetryTimerId, ms, null);
 
     /// <summary>Ponowne sprawdzenie GPU za chwilę (po błędzie rysowania albo nieudanym odtworzeniu urządzenia).</summary>
     public void ScheduleGraphicsRecheck(uint ms) => PInvoke.SetTimer(content, RecheckTimerId, ms, null);
@@ -763,6 +777,18 @@ internal sealed unsafe class BarWindow : IDisposable
             case PInvoke.WM_TIMER when self != null && hwnd == self.content && w.Value == HookCheckTimerId:
                 self.HookCheck?.Invoke();
                 return default;
+            case PInvoke.WM_TIMER when self != null && hwnd == self.content && w.Value == IconPollTimerId:
+                self.IconPoll?.Invoke();
+                return default;
+            case PInvoke.WM_TIMER when self != null && hwnd == self.content && w.Value == DriveRetryTimerId:
+                PInvoke.KillTimer(hwnd, DriveRetryTimerId);
+                self.DriveRetry?.Invoke();
+                return default;
+            case PInvoke.WM_DEVICECHANGE when self != null && hwnd == self.content && l.Value != 0 &&
+                                              IconRetry.IsVolumeArrival((uint)w.Value, ((uint*)l.Value)[1]):
+                // okno najwyższego poziomu dostaje rozgłoszenie o nowym dysku; DEV_BROADCAST_HDR: rozmiar, typ urządzenia
+                PInvoke.SetTimer(hwnd, DriveRetryTimerId, IconRetry.DriveArrivalDelayMs, null);
+                break;
             case PInvoke.WM_TIMER when self != null && hwnd == self.content && w.Value == WakeTimerId:
                 PInvoke.KillTimer(hwnd, WakeTimerId);
                 self.Woken?.Invoke();
