@@ -28,7 +28,7 @@ Works on Windows 10 (1809+) and Windows 11, x64.
 
 ## Install / run
 
-- **Microsoft Store**: coming soon.
+- **Microsoft Store**: [Get it from Microsoft Store](https://apps.microsoft.com/detail/9P6XR07KZ25N).
 - **Portable zip** from [GitHub Releases](https://github.com/kindtools-app/app-bar/releases): unzip the `App Bar` folder anywhere (also a USB stick); settings stay in its `Data` folder. Windows SmartScreen may warn on first start because the exe isn't code-signed: *More info → Run anyway*. Compare the file with `SHA256SUMS.txt` from the release; anyone can verify a download with `gh attestation verify AppBar.exe --repo kindtools-app/app-bar`.
 - Or just the exe: `AppBar.exe` is self-contained (no .NET installation needed).
 
