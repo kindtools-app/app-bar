@@ -13,7 +13,7 @@ public class SettingsMergeTests
     {
         var file = new AppSettings { Items = [A, B] };
         var options = new AppSettings { MaxScale = 2, GlassOpacity = 0.6, AccentArgb = 0xFF112233, AccentStrength = 0.5, Items = [] };
-        var r = SettingsMerge.WithOptions(file, options);
+        var r = SettingsMerge.WithOptions(file, new AppSettings(), options);
         Assert.Equal([A, B], r.Items);
         Assert.Equal(2, r.MaxScale);
         Assert.Equal(0.6, r.GlassOpacity);

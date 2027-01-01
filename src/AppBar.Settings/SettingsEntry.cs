@@ -25,7 +25,7 @@ public static class SettingsEntry
         ArgumentNullException.ThrowIfNull(args);
         string path = CommandLine.Value(args, "--settings") ?? SettingsStore.DefaultPath;
         var store = new SettingsStore(path, TimeProvider.System);
-        var settings = store.Load();
+        store.TryLoadCurrent(out var settings, attempts: 20); // zajęty plik: poczekaj do sekundy
         Strings.Culture = Strings.Resolve(settings.Language, CultureInfo.CurrentUICulture);
 
         var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };

@@ -7,7 +7,7 @@ using Windows.Win32.Graphics.Dxgi;
 namespace AppBar.App.Graphics;
 
 /// <summary>Rysowanie powierzchni: kafelki, separator, tło paska (9-slice), etykieta. Każda powierzchnia rysowana raz.</summary>
-internal static unsafe class TileRenderer
+internal static unsafe partial class TileRenderer
 {
     /// <summary>Kafelek o boku <paramref name="tilePx"/> z marginesem <paramref name="padPx"/> na cień. Powierzchnia: (tile + 2·pad)².</summary>
     public static IDCompositionSurface* Tile(GfxDevice g, int tilePx, int padPx, uint topArgb, uint bottomArgb, IconBitmap? icon, bool missing, char glyph = '\0', bool dimmed = false)
@@ -250,13 +250,13 @@ internal static unsafe class TileRenderer
         }
     }
 
-    private static IDWriteTextLayout* CreateLayout(GfxDevice g, string text, float fontPx, float maxW, float maxH, out DWRITE_TEXT_METRICS metrics, string font = "Segoe UI")
+    private static IDWriteTextLayout* CreateLayout(GfxDevice g, string text, float fontPx, float maxW, float maxH, out DWRITE_TEXT_METRICS metrics, string font = "Segoe UI", bool semibold = false)
     {
         IDWriteTextFormat* fmt;
         fixed (char* family = font)
         fixed (char* locale = "pl-pl")
         {
-            g.DWrite->CreateTextFormat(family, null, DWRITE_FONT_WEIGHT.DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE.DWRITE_FONT_STYLE_NORMAL,
+            g.DWrite->CreateTextFormat(family, null, semibold ? DWRITE_FONT_WEIGHT.DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT.DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE.DWRITE_FONT_STYLE_NORMAL,
                 DWRITE_FONT_STRETCH.DWRITE_FONT_STRETCH_NORMAL, fontPx, locale, &fmt);
         }
         IDWriteTextLayout* layout;

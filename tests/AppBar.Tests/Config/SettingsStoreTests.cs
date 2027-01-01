@@ -50,7 +50,7 @@ public sealed class SettingsStoreTests : IDisposable
         string before = File.ReadAllText(PathJson);
         using (new FileStream(PathJson, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
-            Assert.ThrowsAny<IOException>(() => Store().Update(f => SettingsMerge.WithOptions(f, new AppSettings { MaxScale = 2 })));
+            Assert.ThrowsAny<IOException>(() => Store().Update(f => SettingsMerge.WithOptions(f, new AppSettings(), new AppSettings { MaxScale = 2 })));
         }
         Assert.Equal(before, File.ReadAllText(PathJson));
     }

@@ -40,10 +40,22 @@
   <data name="Action_Previous" xml:space="preserve"><value>Poprzedni utwór</value></data>
   <data name="Action_Unmute" xml:space="preserve"><value>Dźwięk wyciszony · kliknij, aby włączyć</value></data>
   <data name="Action_UnmuteMic" xml:space="preserve"><value>Mikrofon wyciszony · kliknij, aby włączyć</value></data>
+  <data name="Balloon_HotkeyText" xml:space="preserve"><value>{0} używa inny program. Dopóki się nie zwolni, pasek otwiera górna krawędź ekranu.</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>Skrót jest zajęty</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Kliknij, aby zobaczyć nowości i zainstalować.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>Dostępna jest wersja App Bar {0}</value></data>
   <data name="Balloon_UpdatedText" xml:space="preserve"><value>Zainstalowano wersję {0}.</value></data>
   <data name="Balloon_UpdatedTitle" xml:space="preserve"><value>App Bar zaktualizowany</value></data>
+  <data name="Balloon_WelcomeText" xml:space="preserve"><value>Podjedź myszą do środka górnej krawędzi ekranu, a pasek się wysunie. Przeciągnij na niego programy i foldery.</value></data>
+  <data name="Balloon_WelcomeTitle" xml:space="preserve"><value>App Bar jest gotowy</value></data>
+  <data name="BarFile_Confirm" xml:space="preserve"><value>Zastąpić obecny pasek? Pozycje teraz: {0}, pozycje w pliku: {1}. Zmieni się też wygląd paska.</value></data>
+  <data name="BarFile_Exported" xml:space="preserve"><value>Zapisane pozycje: {0}. Plik: {1}</value></data>
+  <data name="BarFile_Filter" xml:space="preserve"><value>Plik App Bar</value></data>
+  <data name="BarFile_Imported" xml:space="preserve"><value>Wczytane pozycje: {0}. Aby wrócić do poprzedniego paska, zaimportuj: {1}</value></data>
+  <data name="BarFile_NotBarFile" xml:space="preserve"><value>To nie jest plik App Bar. Nic się nie zmieniło.</value></data>
+  <data name="BarFile_ReadError" xml:space="preserve"><value>Nie udało się odczytać pliku: {0}</value></data>
+  <data name="BarFile_SettingsBusy" xml:space="preserve"><value>Plik ustawień jest zajęty. Spróbuj za chwilę.</value></data>
+  <data name="BarFile_WriteError" xml:space="preserve"><value>Nie udało się zapisać pliku: {0}</value></data>
   <data name="Bar_EmptyHint" xml:space="preserve"><value>Przeciągnij tu program albo folder</value></data>
   <data name="Edit_AllFiles" xml:space="preserve"><value>Wszystkie pliki</value></data>
   <data name="Edit_Arguments" xml:space="preserve"><value>Argumenty uruchomienia</value></data>
@@ -67,7 +79,22 @@
   <data name="Error_SaveLast" xml:space="preserve"><value>Nie udało się zapisać ostatniej zmiany – plik ustawień jest zajęty.</value></data>
   <data name="Error_SettingsWindow" xml:space="preserve"><value>Nie udało się otworzyć okna ustawień.</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Nie udało się zmienić ustawienia autostartu Windows.</value></data>
+  <data name="FolderClick_Explorer" xml:space="preserve"><value>Otwiera Eksplorator</value></data>
+  <data name="FolderClick_List" xml:space="preserve"><value>Pokazuje listę plików</value></data>
+  <data name="Hotkey_Busy" xml:space="preserve"><value>{0} jest już zajęty przez inny program. Wybierz inny skrót.</value></data>
+  <data name="Hotkey_TooSimple" xml:space="preserve"><value>Użyj więcej klawiszy, na przykład {0}. Prostszych skrótów potrzebują inne programy.</value></data>
+  <data name="Hotkey_UnknownKey" xml:space="preserve"><value>Tego klawisza nie można użyć w skrócie.</value></data>
+  <data name="Hotkey_WritesText" xml:space="preserve"><value>Ctrl + Alt z tym klawiszem wpisuje znaki takie jak ą lub €. Wybierz inny skrót.</value></data>
+  <data name="Key_Space" xml:space="preserve"><value>Spacja</value></data>
   <data name="Language_System" xml:space="preserve"><value>Język systemu Windows</value></data>
+  <data name="List_Count" xml:space="preserve"><value>Pozycje: {0}, od najnowszych</value></data>
+  <data name="List_CountMore" xml:space="preserve"><value>Najnowsze {0} z {1}</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>Ten folder jest pusty</value></data>
+  <data name="List_Error" xml:space="preserve"><value>Nie udało się odczytać tego folderu</value></data>
+  <data name="List_Explorer" xml:space="preserve"><value>Otwórz w Eksploratorze</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Wczytywanie…</value></data>
+  <data name="List_Today" xml:space="preserve"><value>dziś</value></data>
+  <data name="List_Yesterday" xml:space="preserve"><value>wczoraj</value></data>
   <data name="Menu_About" xml:space="preserve"><value>O programie App Bar</value></data>
   <data name="Menu_AddSeparator" xml:space="preserve"><value>Dodaj separator</value></data>
   <data name="Menu_AddTile" xml:space="preserve"><value>Dodaj kafelek</value></data>
@@ -78,27 +105,47 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Ustawienia…</value></data>
   <data name="Menu_TileControls" xml:space="preserve"><value>Sterowanie</value></data>
   <data name="Menu_TileKindtools" xml:space="preserve"><value>Apki Kindtools na tym komputerze</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Wybrany monitor (odłączony)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Główny (automatycznie)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>główny</value></data>
+  <data name="OpenWith_Edge" xml:space="preserve"><value>Krawędź ekranu</value></data>
+  <data name="OpenWith_Hotkey" xml:space="preserve"><value>Tylko skrót klawiszowy</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>O programie</value></data>
   <data name="Settings_AccentColor" xml:space="preserve"><value>Kolor akcentu</value></data>
+  <data name="Settings_BarFile" xml:space="preserve"><value>Przenoszenie paska</value></data>
+  <data name="Settings_BarFileText" xml:space="preserve"><value>Zapisz pozycje i wygląd paska do pliku albo wczytaj je z pliku.</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatycznie sprawdzaj aktualizacje</value></data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve"><value>Raz dziennie App Bar pyta GitHub, czy jest nowsza wersja. Nie wysyła żadnych danych o Tobie ani o Twoich programach.</value></data>
   <data name="Settings_Defaults" xml:space="preserve"><value>Przywróć domyślne</value></data>
   <data name="Settings_DefaultsTip" xml:space="preserve"><value>Suwaki wracają do wartości domyślnych; kolor akcentu i przełączniki zostają.</value></data>
+  <data name="Settings_Export" xml:space="preserve"><value>Eksportuj…</value></data>
+  <data name="Settings_FolderClick" xml:space="preserve"><value>Kliknięcie w folder</value></data>
   <data name="Settings_Fullscreen" xml:space="preserve"><value>Nie wysuwaj nad grą, filmem lub prezentacją na pełnym ekranie</value></data>
   <data name="Settings_General" xml:space="preserve"><value>Ogólne</value></data>
   <data name="Settings_Glass" xml:space="preserve"><value>Szkło</value></data>
+  <data name="Settings_HideAfterClick" xml:space="preserve"><value>Schowaj pasek po kliknięciu ikony</value></data>
   <data name="Settings_HideDelay" xml:space="preserve"><value>Opóźnienie schowania</value></data>
   <data name="Settings_HideDelayTip" xml:space="preserve"><value>Jak długo pasek czeka po odjechaniu myszą, zanim się schowa.</value></data>
+  <data name="Settings_Hotkey" xml:space="preserve"><value>Skrót klawiszowy</value></data>
+  <data name="Settings_HotkeyHint" xml:space="preserve"><value>Kliknij pole i naciśnij nowy skrót.</value></data>
+  <data name="Settings_HotkeyPress" xml:space="preserve"><value>Naciśnij skrót…</value></data>
   <data name="Settings_Icons" xml:space="preserve"><value>Ikony</value></data>
+  <data name="Settings_Import" xml:space="preserve"><value>Importuj…</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Język</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Zmienia się od razu.</value></data>
+  <data name="Settings_Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MonitorTip" xml:space="preserve"><value>Ekran, na którym wysuwa się pasek. Gdy ten monitor jest odłączony, pasek jest na głównym.</value></data>
   <data name="Settings_Opacity" xml:space="preserve"><value>Krycie</value></data>
   <data name="Settings_OpacityTip" xml:space="preserve"><value>Im mniej, tym więcej tapety prześwituje przez szkło.</value></data>
+  <data name="Settings_OpenWith" xml:space="preserve"><value>Pasek otwiera i zamyka</value></data>
   <data name="Settings_Reveal" xml:space="preserve"><value>Wysuwanie</value></data>
   <data name="Settings_RevealDelay" xml:space="preserve"><value>Opóźnienie wysunięcia</value></data>
   <data name="Settings_RevealDelayTip" xml:space="preserve"><value>Jak długo mysz stoi przy górnej krawędzi, zanim pasek wyjedzie.</value></data>
   <data name="Settings_Scale" xml:space="preserve"><value>Powiększenie</value></data>
   <data name="Settings_ScaleTip" xml:space="preserve"><value>Jak bardzo rośnie ikona pod kursorem.</value></data>
+  <data name="Settings_SecondRow" xml:space="preserve"><value>Drugi rząd ikon</value></data>
+  <data name="Settings_SecondRowTip" xml:space="preserve"><value>Przeciągnij ikonę w dół, żeby trafiła do drugiego rzędu. Po wyłączeniu te ikony przechodzą na koniec pierwszego rzędu.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Uruchamiaj App Bar razem z Windows</value></data>
   <data name="Settings_SupportText" xml:space="preserve"><value>App Bar jest darmowy. Jeśli oszczędza Ci kilka kliknięć dziennie, możesz postawić mi kawę. To pomaga rozwijać aplikację.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Motyw</value></data>

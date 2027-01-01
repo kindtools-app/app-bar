@@ -30,6 +30,27 @@ public class MonitorPickerTests
     }
 
     [Fact]
+    public void Chosen_monitor_wins_over_primary()
+    {
+        var all = new[] { Mon("P", true, false) with { Id = "id-p" }, Mon("S", false, false, 1920) with { Id = "id-s" }, Mon("V", false, true, 3840) with { Id = "id-v" } };
+        Assert.Equal("S", MonitorPicker.Pick(all, "ID-S")?.DeviceName);
+        Assert.Equal("V", MonitorPicker.Pick(all, "id-v")?.DeviceName); // jawny wybór, także wirtualny
+        Assert.Equal("P", MonitorPicker.Pick(all, "")?.DeviceName);
+    }
+
+    [Fact]
+    public void Disconnected_choice_falls_back_to_primary() =>
+        Assert.Equal("P", MonitorPicker.Pick(new[] { Mon("S", false, false, 1920) with { Id = "id-s" }, Mon("P", true, false) }, "gone")?.DeviceName);
+
+    [Fact]
+    public void Window_belongs_to_the_monitor_under_its_centre()
+    {
+        var left = Mon("L", true, false);
+        Assert.True(left.Shows(new Rectangle(-8, -8, 1936, 1096)));
+        Assert.False(left.Shows(new Rectangle(1920, 0, 1920, 1080)));
+    }
+
+    [Fact]
     public void Empty_returns_null() => Assert.Null(MonitorPicker.Pick(Array.Empty<MonitorInfo>()));
 
     [Fact]

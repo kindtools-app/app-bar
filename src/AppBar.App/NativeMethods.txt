@@ -135,3 +135,7 @@ EDataFlow
 ERole
 MF_POPUP
 MENU_ITEM_FLAGS
+RegisterHotKey
+UnregisterHotKey
+TrackMouseEvent
+VIRTUAL_KEY

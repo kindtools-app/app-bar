@@ -105,23 +105,56 @@
                         <Slider x:Name="Wave" Grid.Column="1" Minimum="1" Maximum="4" SmallChange="0.1" LargeChange="0.5" />
                         <TextBlock x:Name="WaveText" Grid.Column="2" Style="{StaticResource Value}" />
                     </Grid>
+                    <Grid Style="{StaticResource Row}" Margin="0,6,0,4">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_FolderClick}" />
+                        <ComboBox x:Name="FolderClickBox" Grid.Column="1" Style="{StaticResource ComboBox.Flat}" MinWidth="240" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{s:Tr Settings_FolderClick}" />
+                    </Grid>
+                    <CheckBox x:Name="SecondRow" Style="{StaticResource ToggleSwitch}" Margin="0,4,0,0" ToolTip="{s:Tr Settings_SecondRowTip}"
+                              ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="20000">
+                        <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_SecondRow}" />
+                    </CheckBox>
                 </StackPanel>
             </Border>
 
             <TextBlock Style="{StaticResource Section}" Text="{s:Tr Settings_Reveal}" />
             <Border Style="{StaticResource Card}">
                 <StackPanel>
-                    <Grid Style="{StaticResource Row}" ToolTip="{s:Tr Settings_RevealDelayTip}">
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_OpenWith}" />
+                        <ComboBox x:Name="OpenWithBox" Grid.Column="1" Style="{StaticResource ComboBox.Flat}" MinWidth="240" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{s:Tr Settings_OpenWith}" />
+                    </Grid>
+                    <StackPanel x:Name="HotkeyRows">
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_Hotkey}" />
+                            <Button x:Name="HotkeyField" Grid.Column="1" Style="{StaticResource Button.Standard}" MinWidth="240" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock x:Name="HotkeyNote" Style="{StaticResource Hint}" Margin="0,0,0,8" />
+                        <CheckBox x:Name="HideAfterClick" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10">
+                            <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_HideAfterClick}" />
+                        </CheckBox>
+                    </StackPanel>
+                    <Grid x:Name="RevealRow" Style="{StaticResource Row}" ToolTip="{s:Tr Settings_RevealDelayTip}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition /><ColumnDefinition Width="56" /></Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_RevealDelay}" />
                         <Slider x:Name="Reveal" Grid.Column="1" Minimum="0" Maximum="2000" SmallChange="50" LargeChange="250" />
                         <TextBlock x:Name="RevealText" Grid.Column="2" Style="{StaticResource Value}" />
                     </Grid>
-                    <Grid Style="{StaticResource Row}" ToolTip="{s:Tr Settings_HideDelayTip}">
+                    <Grid x:Name="HideRow" Style="{StaticResource Row}" ToolTip="{s:Tr Settings_HideDelayTip}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="170" /><ColumnDefinition /><ColumnDefinition Width="56" /></Grid.ColumnDefinitions>
                         <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_HideDelay}" />
                         <Slider x:Name="HideDelay" Grid.Column="1" Minimum="0" Maximum="2000" SmallChange="50" LargeChange="250" />
                         <TextBlock x:Name="HideText" Grid.Column="2" Style="{StaticResource Value}" />
+                    </Grid>
+                    <Grid Style="{StaticResource Row}" ToolTip="{s:Tr Settings_MonitorTip}">
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_Monitor}" />
+                        <ComboBox x:Name="MonitorBox" Grid.Column="1" Style="{StaticResource ComboBox.Flat}" MinWidth="240" VerticalAlignment="Center"
+                                  AutomationProperties.Name="{s:Tr Settings_Monitor}" />
                     </Grid>
                     <CheckBox x:Name="Fullscreen" Style="{StaticResource ToggleSwitch}">
                         <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_Fullscreen}" />
@@ -172,6 +205,21 @@
                         <ComboBox x:Name="LanguageBox" Grid.Column="1" Style="{StaticResource ComboBox.Flat}" MinWidth="180" VerticalAlignment="Center"
                                   AutomationProperties.Name="{s:Tr Settings_Language}" />
                     </Grid>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Section}" Text="{s:Tr Settings_BarFile}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <TextBlock Style="{StaticResource Label}" Text="{s:Tr Settings_BarFileText}" />
+                        <Button x:Name="Export" Grid.Column="1" Style="{StaticResource Button.Standard}" VerticalAlignment="Center" Margin="14,0,0,0"
+                                Content="{s:Tr Settings_Export}" />
+                        <Button x:Name="Import" Grid.Column="2" Style="{StaticResource Button.Standard}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                Content="{s:Tr Settings_Import}" />
+                    </Grid>
+                    <TextBlock x:Name="BarFileNote" Style="{StaticResource Hint}" Margin="0,6,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </Border>
 

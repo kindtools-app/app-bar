@@ -3,9 +3,11 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using AppBar.App.Diagnostics;
 using AppBar.Core.Config;
+using AppBar.Core.Input;
 using AppBar.Core.Localization;
 using Windows.Win32;
 using Windows.Win32.Foundation;
+using Windows.Win32.UI.Input.KeyboardAndMouse;
 using Windows.Win32.UI.Shell;
 using Windows.Win32.UI.WindowsAndMessaging;
 
@@ -29,6 +31,8 @@ internal sealed unsafe class TrayIcon : IDisposable
     private static TrayIcon? current;
     private readonly uint taskbarCreated, msgSettingsChanged, msgSettingsActive, msgWavePreview, msgExit, msgUpdateAvailable;
     private Action? balloonClick;
+    private readonly Dictionary<nuint, Action> once = [];
+    private nuint nextOnceId = 100;
     private HWND hwnd;
     private HICON icon;
     private bool added;
@@ -46,6 +50,8 @@ internal sealed unsafe class TrayIcon : IDisposable
     public event Action<nint>? SettingsActive;
     /// <summary>Podgląd fali wł./wył. (ruszany suwak powiększenia lub fali).</summary>
     public event Action<bool>? WavePreview;
+    /// <summary>Naciśnięty skrót paska.</summary>
+    public event Action? HotkeyPressed;
     /// <summary>Zmiana akcentu w Windows.</summary>
     public event Action? AccentChanged;
     /// <summary>Tik timera kontrolnego (co 1 s, tylko między <see cref="StartWatch"/> a <see cref="StopWatch"/>).</summary>
@@ -99,20 +105,48 @@ internal sealed unsafe class TrayIcon : IDisposable
 
     /// <summary>Dymek z ostrzeżeniem (np. „Nie znaleziono: …”).</summary>
     /// <param name="onClick">Klik w dymek (np. aktualizacja → okno „O programie”); null – zwykłe ostrzeżenie.</param>
-    public void ShowBalloon(string title, string text, Action? onClick = null)
+    /// <param name="info">Zwykła wiadomość zamiast ostrzeżenia, także bez akcji po kliknięciu.</param>
+    public void ShowBalloon(string title, string text, Action? onClick = null, bool info = false)
     {
         if (!added) return;
         balloonClick = onClick;
         var d = Data(NOTIFY_ICON_DATA_FLAGS.NIF_INFO);
         d.szInfoTitle = title.Length > 63 ? title[..63] : title;
         d.szInfo = text.Length > 255 ? text[..255] : text;
-        d.dwInfoFlags = onClick is null ? NOTIFY_ICON_INFOTIP_FLAGS.NIIF_WARNING : NOTIFY_ICON_INFOTIP_FLAGS.NIIF_INFO;
+        d.dwInfoFlags = onClick is null && !info ? NOTIFY_ICON_INFOTIP_FLAGS.NIIF_WARNING : NOTIFY_ICON_INFOTIP_FLAGS.NIIF_INFO;
         PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, &d);
+    }
+
+    private const int HotkeyId = 1;
+    private Hotkey? registered;
+
+    /// <summary>Zajmuje skrót w Windows (null – zwalnia). False, gdy ma go inny program.</summary>
+    public bool SetHotkey(Hotkey? hotkey)
+    {
+        if (hotkey == registered) return true;
+        if (registered is not null) PInvoke.UnregisterHotKey(hwnd, HotkeyId);
+        registered = null;
+        if (hotkey is not { } h) return true;
+        var mods = HOT_KEY_MODIFIERS.MOD_NOREPEAT;
+        if (h.Ctrl) mods |= HOT_KEY_MODIFIERS.MOD_CONTROL;
+        if (h.Alt) mods |= HOT_KEY_MODIFIERS.MOD_ALT;
+        if (h.Shift) mods |= HOT_KEY_MODIFIERS.MOD_SHIFT;
+        if (!PInvoke.RegisterHotKey(hwnd, HotkeyId, mods, (uint)h.Key)) return false;
+        registered = h;
+        return true;
     }
 
     public void StartWatch() => PInvoke.SetTimer(hwnd, WatchTimerId, 1000, null);
 
     public void StopWatch() => PInvoke.KillTimer(hwnd, WatchTimerId);
+
+    /// <summary>Jednorazowo wykonaj <paramref name="act"/> na wątku UI po <paramref name="ms"/> ms.</summary>
+    public void After(uint ms, Action act)
+    {
+        nuint id = nextOnceId++;
+        once[id] = act;
+        PInvoke.SetTimer(hwnd, id, ms, null);
+    }
 
     /// <summary>Menu podręczne w punkcie ekranu; zwraca indeks wybranej pozycji (od 0) albo -1.</summary>
     /// <summary>
@@ -203,7 +237,14 @@ internal sealed unsafe class TrayIcon : IDisposable
                 if (msg == self.msgExit) { self.ExitRequested?.Invoke(); return default; }
                 if (msg == self.msgUpdateAvailable) { self.UpdateAvailable?.Invoke((long)w.Value); return default; }
                 if (msg == self.msgWavePreview) { self.WavePreview?.Invoke(w.Value != 0); return default; }
+                if (msg == PInvoke.WM_HOTKEY) { self.HotkeyPressed?.Invoke(); return default; }
                 if (msg == PInvoke.WM_TIMER && w.Value == WatchTimerId) { self.WatchTick?.Invoke(); return default; }
+                if (msg == PInvoke.WM_TIMER && self.once.Remove(w.Value, out var act))
+                {
+                    PInvoke.KillTimer(h, w.Value);
+                    act();
+                    return default;
+                }
                 if (msg == WmDwmColorizationChanged ||
                     (msg == PInvoke.WM_SETTINGCHANGE && l.Value != 0 && new string((char*)l.Value) == "ImmersiveColorSet"))
                 {
@@ -234,6 +275,7 @@ internal sealed unsafe class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        SetHotkey(null);
         if (added)
         {
             var d = Data(0);

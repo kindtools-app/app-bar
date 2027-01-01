@@ -26,7 +26,8 @@ public sealed record BarItem(
     uint? TileBottomArgb = null,
     string? CustomName = null,
     string? Arguments = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool RunAsAdmin = false)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool RunAsAdmin = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool SecondRow = false)
 {
     public static string NewId() => Guid.NewGuid().ToString("N");
 
@@ -71,7 +72,32 @@ public sealed record AppSettings
     public DateTimeOffset? LastUpdateCheck { get; set; }
     /// <summary>Wersja, którą użytkownik pominął („1.2.0”); nowsze są ogłaszane znowu.</summary>
     public string? SkippedVersion { get; set; }
+    /// <summary>Monitor paska (<see cref="Display.MonitorInfo.Id"/>); pusty = główny. Odłączony: pasek jest na głównym, wybór zostaje.</summary>
+    public string Monitor { get; set; } = "";
+    /// <summary>Pasek otwiera i zamyka tylko skrót (<see cref="Hotkey"/>); krawędź ekranu nie działa.</summary>
+    public bool OpenByHotkey { get; set; }
+    public string Hotkey { get; set; } = Input.Hotkey.Default;
+    /// <summary>Przy otwieraniu skrótem: pasek chowa się po uruchomieniu programu.</summary>
+    public bool HideAfterClick { get; set; } = true;
+    /// <summary>
+    /// Kliknięcie w folder pokazuje listę plików pod paskiem; false – otwiera Eksplorator. Plik sprzed 1.1 nie ma tej opcji,
+    /// więc po aktualizacji zostaje Eksplorator; nowa instalacja zaczyna od listy (<see cref="ForNewInstall"/>).
+    /// </summary>
+    public bool FolderList { get; set; }
+
+    /// <summary>Początkowy stan, gdy pliku ustawień jeszcze nie ma.</summary>
+    public static AppSettings ForNewInstall() => new() { FolderList = true };
+    /// <summary>Drugi rząd ikon (<see cref="BarItem.SecondRow"/>).</summary>
+    public bool SecondRow { get; set; }
     public IReadOnlyList<BarItem> Items { get; init; } = [];
+
+    /// <summary>Pozycje, których ta wersja nie rozumie (plik z nowszej): niewidoczne na pasku, wracają do pliku przy zapisie.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<UnknownItem> UnknownItems { get; init; } = [];
+
+    /// <summary>Opcje, których ta wersja nie zna – przepisywane bez zmian.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, JsonElement>? Unknown { get; set; }
 
     /// <summary>Wartości w bezpiecznych zakresach (jak suwaki w szkicach).</summary>
     public AppSettings Clamped() => this with
@@ -84,6 +110,8 @@ public sealed record AppSettings
         AccentStrength = Math.Clamp(AccentStrength, 0.0, 1.0),
         Language = Language ?? "",
         Theme = Theme is "light" or "dark" ? Theme : "",
+        Monitor = Monitor ?? "",
+        Hotkey = (Input.Hotkey.Parse(Hotkey) ?? Input.Hotkey.Parse(Input.Hotkey.Default))!.Value.ToString(),
         Items = ValidItems(Items),
     };
 
@@ -115,7 +143,7 @@ public sealed record AppSettings
             string name = string.IsNullOrWhiteSpace(i.DisplayName) ? NameFromPath(i.ParsingName) : i.DisplayName;
             list.Add(i with { Id = string.IsNullOrEmpty(i.Id) ? BarItem.NewId() : i.Id, DisplayName = name });
         }
-        return list;
+        return AppBar.Core.Items.ItemRows.Normalize(list);
     }
 
     private static string NameFromPath(string path)
@@ -131,12 +159,46 @@ public sealed record AppSettings
 /// </summary>
 public static class SettingsMerge
 {
-    public static AppSettings WithOptions(AppSettings file, AppSettings options)
+    /// <summary>
+    /// Na plik trafiają tylko opcje zmienione względem <paramref name="baseline"/> (stanu, który pokazywało okno). Okno
+    /// otwarte, gdy plik był zajęty, zna tylko wartości domyślne – nie może nimi nadpisać prawdziwych.
+    /// </summary>
+    public static AppSettings WithOptions(AppSettings file, AppSettings baseline, AppSettings options)
     {
         ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(baseline);
         ArgumentNullException.ThrowIfNull(options);
-        // stan sprawdzania aktualizacji zapisują osobno proces sprawdzający i okno „O programie” – okno ustawień go nie cofa
-        return options with { Items = file.Items, Version = file.Version, LastUpdateCheck = file.LastUpdateCheck, SkippedVersion = file.SkippedVersion };
+        T Pick<T>(Func<AppSettings, T> field) =>
+            EqualityComparer<T>.Default.Equals(field(options), field(baseline)) ? field(file) : field(options);
+        // pozycje i stan sprawdzania aktualizacji zapisuje kto inny – okno ustawień ich nie rusza
+        return file with
+        {
+            MaxScale = Pick(s => s.MaxScale),
+            WaveRange = Pick(s => s.WaveRange),
+            RevealDelayMs = Pick(s => s.RevealDelayMs),
+            HideDelayMs = Pick(s => s.HideDelayMs),
+            HideInFullscreen = Pick(s => s.HideInFullscreen),
+            GlassOpacity = Pick(s => s.GlassOpacity),
+            AccentArgb = Pick(s => s.AccentArgb),
+            AccentStrength = Pick(s => s.AccentStrength),
+            Language = Pick(s => s.Language),
+            Theme = Pick(s => s.Theme),
+            CheckForUpdates = Pick(s => s.CheckForUpdates),
+            Monitor = Pick(s => s.Monitor),
+            OpenByHotkey = Pick(s => s.OpenByHotkey),
+            Hotkey = Pick(s => s.Hotkey),
+            HideAfterClick = Pick(s => s.HideAfterClick),
+            FolderList = Pick(s => s.FolderList),
+            SecondRow = Pick(s => s.SecondRow),
+        };
+    }
+
+    /// <summary>Pozycje z pliku i te dodane na pasku, zanim plik dało się odczytać.</summary>
+    public static AppSettings WithAddedItems(AppSettings file, IReadOnlyList<BarItem> added)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        var known = file.Items.Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
+        return file with { Items = [.. file.Items, .. added.Where(i => !known.Contains(i.Id))] };
     }
 
     public static AppSettings WithItems(AppSettings file, IReadOnlyList<BarItem> items)
@@ -172,6 +234,7 @@ public static class SettingsMerge
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(BarItem))]
 internal sealed partial class SettingsJsonContext : JsonSerializerContext;
 
 /// <summary>Odczyt i zapis <c>settings.json</c>. Zapis atomowy; uszkodzony plik trafia do kopii i startujemy od domyślnych.</summary>
@@ -205,17 +268,19 @@ public sealed class SettingsStore(string path, TimeProvider time)
     /// </summary>
     public AppSettings LoadCurrent()
     {
-        if (!File.Exists(FilePath)) return new AppSettings();
+        if (!File.Exists(FilePath)) return AppSettings.ForNewInstall();
         try
         {
-            var json = File.ReadAllText(FilePath);
-            var s = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.AppSettings);
-            return (s ?? new AppSettings()).Clamped();
+            return SettingsJson.Parse(File.ReadAllText(FilePath)).Clamped();
         }
         catch (JsonException)
         {
+            // kopia czytana najpierw: gdy jest zajęta, wyjątek wychodzi, zanim cokolwiek ruszymy – następna próba się uda
+            var lastGood = ReadLastGood();
             BackupCorrupt();
-            return new AppSettings();
+            if (lastGood is null) return new AppSettings();
+            Save(lastGood);
+            return lastGood;
         }
     }
 
@@ -294,12 +359,46 @@ public sealed class SettingsStore(string path, TimeProvider time)
         var tmp = $"{FilePath}.{Environment.ProcessId}.{Environment.CurrentManagedThreadId}.tmp";
         try
         {
-            File.WriteAllText(tmp, JsonSerializer.Serialize(settings.Clamped(), SettingsJsonContext.Default.AppSettings));
+            using (var file = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                file.Write(System.Text.Encoding.UTF8.GetBytes(SettingsJson.Write(settings.Clamped())));
+                file.Flush(flushToDisk: true); // zanik prądu tuż po zapisie nie zostawia pliku z samymi zerami
+            }
+            KeepLastGood();
             File.Move(tmp, FilePath, overwrite: true);
         }
         finally
         {
             if (File.Exists(tmp)) File.Delete(tmp);
+        }
+    }
+
+    /// <summary>Kopia poprzedniego stanu pliku, na wypadek uszkodzenia.</summary>
+    public string LastGoodPath => FilePath + ".bak";
+
+    private void KeepLastGood()
+    {
+        try
+        {
+            if (File.Exists(FilePath)) File.Copy(FilePath, LastGoodPath, overwrite: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // kopia zajęta (antywirus) – zostaje starsza, zapis ustawień jest ważniejszy
+        }
+    }
+
+    /// <summary>Ostatni dobry stan; null, gdy kopii brak albo też jest zła.</summary>
+    private AppSettings? ReadLastGood()
+    {
+        try
+        {
+            if (!File.Exists(LastGoodPath)) return null;
+            return SettingsJson.Parse(File.ReadAllText(LastGoodPath)).Clamped();
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 

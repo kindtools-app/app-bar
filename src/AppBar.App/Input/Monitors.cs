@@ -48,8 +48,18 @@ internal static unsafe class Monitors
             Rectangle.FromLTRB(w.left, w.top, w.right, w.bottom),
             (mi.monitorInfo.dwFlags & MonitorInfoFPrimary) != 0,
             IsVirtualAdapter(device),
-            dx));
+            dx,
+            IdOf(device)));
         return true;
+    }
+
+    /// <summary>Ścieżka interfejsu monitora – ta sama, którą zapisuje okno ustawień.</summary>
+    private static string IdOf(string device)
+    {
+        const uint getDeviceInterfaceName = 1; // EDD_GET_DEVICE_INTERFACE_NAME
+        var dd = new DISPLAY_DEVICEW { cb = (uint)sizeof(DISPLAY_DEVICEW) };
+        fixed (char* p = device)
+            return PInvoke.EnumDisplayDevices(p, 0, &dd, getDeviceInterfaceName) ? dd.DeviceID.ToString() : "";
     }
 
     private static bool IsVirtualAdapter(string device)

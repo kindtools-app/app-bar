@@ -7,6 +7,7 @@ using AppBar.App.Input;
 using AppBar.App.Shell;
 using AppBar.App.Tray;
 using AppBar.Core.Config;
+using AppBar.Core.Input;
 using AppBar.Core.Items;
 using AppBar.Core.Display;
 using AppBar.Core.Localization;
@@ -21,6 +22,9 @@ namespace AppBar.App;
 
 internal static unsafe class Program
 {
+    /// <summary>Jak długo pasek stoi wysunięty przy pierwszym uruchomieniu.</summary>
+    private const uint WelcomeMs = 8000;
+
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private static int RunSettings(string[] args) => AppBar.Settings.SettingsEntry.Run(args);
 
@@ -63,9 +67,12 @@ internal static unsafe class Program
         try
         {
             var store = new SettingsStore(settingsPath, TimeProvider.System);
-            var settings = store.Load();
+            bool firstRun = !File.Exists(settingsPath);
+            var session = new BarSession(store);
+            var settings = session.Start();
+            if (!session.Loaded) Log.Info("plik ustawień zajęty przy starcie – próby co 2 s");
             Strings.Culture = Strings.Resolve(settings.Language, CultureInfo.CurrentUICulture);
-            var monitor = MonitorPicker.Pick(Monitors.Enumerate()) ?? throw new InvalidOperationException("Brak monitora");
+            var monitor = MonitorPicker.Pick(Monitors.Enumerate(), settings.Monitor) ?? throw new InvalidOperationException("Brak monitora");
 
             var gfx = new GfxDevice(warp);
             using var bar = new BarWindow(gfx, monitor, settings.MaxScale);
@@ -77,11 +84,44 @@ internal static unsafe class Program
                 PInvoke.PostQuitMessage(0);
             };
 
+            // skrót zajęty przez inny program: pasek otwiera krawędź, dopóki skrót się nie zwolni – inaczej nie dałoby się go otworzyć
+            string? busyHotkey = null;
+            void ApplyHotkey(AppSettings s)
+            {
+                var hotkey = s.OpenByHotkey ? Hotkey.Parse(s.Hotkey) : null;
+                bool free = tray.SetHotkey(hotkey);
+                controller.HotkeyActive = hotkey is not null && free;
+                if (free) { busyHotkey = null; return; }
+                if (busyHotkey == s.Hotkey) return;
+                busyHotkey = s.Hotkey;
+                Log.Info($"skrót {s.Hotkey} zajęty – pasek otwiera krawędź ekranu");
+                tray.ShowBalloon(Strings.Get("Balloon_HotkeyTitle"), Strings.Format("Balloon_HotkeyText", hotkey!.Value.Display(Strings.Get("Key_Space"))));
+            }
+            void RetryHotkey()
+            {
+                if (busyHotkey is not null) ApplyHotkey(controller.Settings);
+                tray.After(10_000, RetryHotkey);
+            }
+
+            void Show(AppSettings s)
+            {
+                Strings.Culture = Strings.Resolve(s.Language, CultureInfo.CurrentUICulture);
+                controller.Reload(s);
+                ApplyHotkey(s);
+            }
+            void Recover()
+            {
+                if (session.Loaded) return;
+                if (session.TryRecover(out var s)) { Log.Info($"plik ustawień wczytany: {s.Items.Count} pozycji"); Show(s); }
+                else tray.After(2000, Recover);
+            }
+            if (!session.Loaded) tray.After(2000, Recover);
+
             controller.SettingsChanged += s =>
             {
                 try
                 {
-                    store.UpdateWithRetry(f => SettingsMerge.WithItems(f, s.Items)); // opcje w pliku zostają (okno ustawień)
+                    if (session.SaveItems(s.Items) is { } full) Show(full); // opcje w pliku zostają (okno ustawień)
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                 {
@@ -93,19 +133,31 @@ internal static unsafe class Program
             var kindtools = new KindtoolsApps();
             kindtools.Refresh();
 
-            controller.ItemClicked += item =>
+            using var folderList = new FolderListWindow(() => controller.Gfx);
+            controller.GraphicsReplacing += folderList.Close;
+            controller.ItemsMoving += folderList.Close;
+            folderList.Closed += () => controller.HoldForFolderList(false);
+            folderList.OpenRequested += item => Open(item);
+            controller.ButtonDown += () =>
             {
-                if (item.Kind == ItemKind.Action)
-                {
-                    // akcja: pasek zostaje wysunięty (np. kilka razy „następny”), kafelek pokazuje nowy stan
-                    // brak urządzenia (np. mikrofonu) bez dymka: kafelek sam pokazuje „Brak mikrofonu”
-                    if (BarActions.Find(item.ParsingName) is { } action) ActionRunner.Run(action);
-                    controller.AfterAction();
-                    return;
-                }
+                // klik obok listy; klik na pasku obsługuje sam pasek (ten sam folder = zamknij, inna ikona = uruchom)
+                if (folderList.IsOpen && PInvoke.GetCursorPos(out var p) && !folderList.Contains(p) && !controller.IsOverBarNow(p)) folderList.CloseSoon();
+            };
+            tray.HotkeyPressed += () =>
+            {
+                folderList.Close(); // skrót przy otwartej liście chowa ją razem z paskiem
+                controller.Toggle();
+            };
+
+            void HideAfterLaunch()
+            {
+                if (!controller.HotkeyActive || controller.Settings.HideAfterClick) controller.HideNow();
+            }
+            void Open(BarItem item)
+            {
                 var result = Launcher.Launch(item);
                 controller.AfterBlockingWork();
-                controller.HideNow();
+                HideAfterLaunch();
                 if (result == LaunchResult.NotFound)
                 {
                     tray.ShowBalloon("App Bar", Strings.Format("Error_NotFound", item.Label));
@@ -115,6 +167,29 @@ internal static unsafe class Program
                 {
                     tray.ShowBalloon("App Bar", Strings.Format("Error_Launch", item.Label));
                 }
+            }
+
+            controller.ItemClicked += item =>
+            {
+                string? openFolder = folderList.FolderId;
+                folderList.Close();
+                if (openFolder == item.Id) return; // drugi klik w ten sam folder zamyka listę
+                if (item.Kind == ItemKind.Folder && controller.Settings.FolderList && FolderListing.CanList(item.ParsingName))
+                {
+                    var (anchor, scale, screen) = controller.AnchorOf(item);
+                    controller.HoldForFolderList(true);
+                    folderList.Open(item, anchor, scale, screen);
+                    return;
+                }
+                if (item.Kind == ItemKind.Action)
+                {
+                    // akcja: pasek zostaje wysunięty (np. kilka razy „następny”), kafelek pokazuje nowy stan
+                    // brak urządzenia (np. mikrofonu) bez dymka: kafelek sam pokazuje „Brak mikrofonu”
+                    if (BarActions.Find(item.ParsingName) is { } action) ActionRunner.Run(action);
+                    controller.AfterAction();
+                    return;
+                }
+                Open(item);
             };
             void Opened(bool ok)
             {
@@ -216,7 +291,7 @@ internal static unsafe class Program
                 controller.HoldForSettings(false);
             }
             tray.SettingsRequested += OpenSettings;
-            tray.SettingsFileChanged += () => { if (store.TryLoadCurrent(out var s)) { Strings.Culture = Strings.Resolve(s.Language, CultureInfo.CurrentUICulture); controller.Reload(s); } }; // niedostępny – zostaje stan sprzed
+            tray.SettingsFileChanged += () => { if (session.TryRead(out var s)) Show(s); }; // niedostępny – zostaje stan sprzed
             tray.SettingsActive += h =>
             {
                 if (h == 0) { ReleaseSettings(); return; }
@@ -232,6 +307,18 @@ internal static unsafe class Program
             tray.WavePreview += on => controller.SetWavePreview(on && !settingsWindow.IsNull);
             tray.AccentChanged += controller.WindowsAccentChanged;
             if (pinned) controller.SetPinned(true);
+            ApplyHotkey(settings);
+            tray.After(10_000, RetryHotkey);
+
+            // pierwsze uruchomienie: pasek sam się pokazuje na kilka sekund, a dymek mówi, jak go potem wysunąć
+            if (firstRun && !updated)
+            {
+                controller.HoldForWelcome(true);
+                tray.After(WelcomeMs, () => controller.HoldForWelcome(false));
+                tray.ShowBalloon(Strings.Get("Balloon_WelcomeTitle"), Strings.Get("Balloon_WelcomeText"), info: true);
+                try { store.Update(f => f); } // plik powstaje od razu, więc następnym razem bez powitania
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Log.Error("zapis ustawień", e); }
+            }
 
             // raport po minucie spoczynku – na wątku puli, tylko na żądanie
             using var reportTimer = memoryReport
@@ -245,6 +332,7 @@ internal static unsafe class Program
                 PInvoke.DispatchMessage(&m);
             }
             // kolejność: haki, okno z drzewem DComp, na końcu urządzenie (using niżej zrobi to drugi raz – bezpiecznie)
+            folderList.Dispose();
             controller.Dispose();
             bar.Dispose();
             controller.Gfx.Dispose();

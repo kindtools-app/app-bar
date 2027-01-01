@@ -9,6 +9,10 @@ public enum HoldReason
     OleDrag = 2,
     Reorder = 4,
     Settings = 8,
+    /// <summary>Pokaz paska przy pierwszym uruchomieniu.</summary>
+    Welcome = 16,
+    /// <summary>Lista zawartości folderu pod paskiem.</summary>
+    FolderList = 32,
 }
 
 public sealed class HoldSet
@@ -16,6 +20,8 @@ public sealed class HoldSet
     private HoldReason reasons;
 
     public bool Any => reasons != HoldReason.None;
+
+    public bool Has(HoldReason reason) => (reasons & reason) != 0;
 
     public void Set(HoldReason reason, bool on) => reasons = on ? reasons | reason : reasons & ~reason;
 }

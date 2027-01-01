@@ -44,4 +44,15 @@ public class HoldSetSettingsTests
         h.Set(HoldReason.Menu, false);
         Assert.True(h.Any);
     }
+
+    [Fact]
+    public void Tells_which_reason_holds()
+    {
+        var h = new HoldSet();
+        h.Set(HoldReason.FolderList, true);
+        Assert.True(h.Has(HoldReason.FolderList));
+        Assert.False(h.Has(HoldReason.Menu));
+        h.Set(HoldReason.FolderList, false);
+        Assert.False(h.Has(HoldReason.FolderList));
+    }
 }

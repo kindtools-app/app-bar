@@ -9,9 +9,7 @@ public static class ItemEdits
     public static List<BarItem> InsertSeparator(IReadOnlyList<BarItem> items, int at)
     {
         ArgumentNullException.ThrowIfNull(items);
-        var list = items.ToList();
-        list.Insert(Math.Clamp(at, 0, list.Count), new BarItem(BarItem.NewId(), ItemKind.Separator, "", ""));
-        return list;
+        return ItemRows.Insert(items, at, [new BarItem(BarItem.NewId(), ItemKind.Separator, "", "")]);
     }
 
     /// <summary>Nowy kafelek (akcja, apka Kindtools) na miejscu <paramref name="at"/> (obcięte do 0..n).</summary>
@@ -19,9 +17,7 @@ public static class ItemEdits
     {
         ArgumentNullException.ThrowIfNull(items);
         ArgumentNullException.ThrowIfNull(item);
-        var list = items.ToList();
-        list.Insert(Math.Clamp(at, 0, list.Count), item);
-        return list;
+        return ItemRows.Insert(items, at, [item]);
     }
 
     /// <summary>

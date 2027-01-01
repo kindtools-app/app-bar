@@ -1,15 +1,19 @@
 # Kindtools App Bar – Privacy Policy
 
-Last updated: 11 December 2026
+Last updated: 31 December 2026
 
-Kindtools App Bar is a small Windows utility by Kindtools. It does not collect, store or send any personal data.
+Kindtools App Bar is a Windows utility by Kindtools. It does not collect, store or send any personal data.
 There are no accounts, no ads, no analytics and no telemetry.
 
 ## What stays on your computer
 
 - **Settings** (the programs, folders and files on the bar with their names, icons and launch options, the bar's look
   and behaviour, theme, language) are saved in a `settings.json` file. Items are stored under their path (for example
-  `C:\Program Files\…\app.exe` or a folder path).
+  `C:\Program Files\…\app.exe` or a folder path). If you choose a monitor for the bar, its Windows identifier is saved too.
+  A copy of the last good settings is kept next to the file (`settings.json.bak`).
+- **Exported bar** (`.appbar`): created only when you click *Export…*, in the place you choose. It contains the items on
+  your bar with their paths, so look at it before you share it. *Import…* saves your current bar as
+  `before-import.appbar` next to the settings.
 - **A log file** (`appbar.log`) with technical messages, used only to diagnose problems. It may contain the names and
   paths of the items on your bar. It is never sent anywhere.
 
@@ -24,7 +28,9 @@ Where the files are kept:
 also manage in Task Manager → Startup apps).
 
 To show and start your items, the app asks Windows for their names and icons and starts them the same way as a
-double-click in File Explorer. It does not read the contents of your files or folders.
+double-click in File Explorer. When you click a folder on the bar, it reads the names, dates and
+icons of what is inside and shows them as a list; the list is not saved or sent anywhere. It does not read the contents
+of your files.
 
 ## The only internet connection: update check
 

@@ -40,10 +40,22 @@
   <data name="Action_Previous" xml:space="preserve"><value>Brano precedente</value></data>
   <data name="Action_Unmute" xml:space="preserve"><value>Audio disattivato · fai clic per riattivarlo</value></data>
   <data name="Action_UnmuteMic" xml:space="preserve"><value>Microfono disattivato · fai clic per riattivarlo</value></data>
+  <data name="Balloon_HotkeyText" xml:space="preserve"><value>Un altro programma usa {0}. Finché non si libera, la barra si apre dal bordo superiore dello schermo.</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>Scorciatoia già in uso</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Fai clic qui per vedere le novità e installarla.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>App Bar {0} è disponibile</value></data>
   <data name="Balloon_UpdatedText" xml:space="preserve"><value>La versione {0} è installata.</value></data>
   <data name="Balloon_UpdatedTitle" xml:space="preserve"><value>App Bar aggiornato</value></data>
+  <data name="Balloon_WelcomeText" xml:space="preserve"><value>Sposta il mouse al centro del bordo superiore dello schermo e la barra compare. Trascinaci programmi e cartelle.</value></data>
+  <data name="Balloon_WelcomeTitle" xml:space="preserve"><value>App Bar è pronto</value></data>
+  <data name="BarFile_Confirm" xml:space="preserve"><value>Sostituire la barra attuale? Elementi ora: {0}, elementi nel file: {1}. Cambia anche l’aspetto della barra.</value></data>
+  <data name="BarFile_Exported" xml:space="preserve"><value>Elementi salvati: {0}. File: {1}</value></data>
+  <data name="BarFile_Filter" xml:space="preserve"><value>File di App Bar</value></data>
+  <data name="BarFile_Imported" xml:space="preserve"><value>Elementi caricati: {0}. Per ripristinare la barra precedente, importa: {1}</value></data>
+  <data name="BarFile_NotBarFile" xml:space="preserve"><value>Questo non è un file di App Bar. Non è cambiato nulla.</value></data>
+  <data name="BarFile_ReadError" xml:space="preserve"><value>Impossibile leggere il file: {0}</value></data>
+  <data name="BarFile_SettingsBusy" xml:space="preserve"><value>Il file delle impostazioni è occupato. Riprova tra poco.</value></data>
+  <data name="BarFile_WriteError" xml:space="preserve"><value>Impossibile salvare il file: {0}</value></data>
   <data name="Bar_EmptyHint" xml:space="preserve"><value>Trascina qui un programma o una cartella</value></data>
   <data name="Edit_AllFiles" xml:space="preserve"><value>Tutti i file</value></data>
   <data name="Edit_Arguments" xml:space="preserve"><value>Argomenti della riga di comando</value></data>
@@ -67,7 +79,22 @@
   <data name="Error_SaveLast" xml:space="preserve"><value>Impossibile salvare l’ultima modifica: il file delle impostazioni è occupato.</value></data>
   <data name="Error_SettingsWindow" xml:space="preserve"><value>Impossibile aprire la finestra delle impostazioni.</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Impossibile modificare l’avvio con Windows.</value></data>
+  <data name="FolderClick_Explorer" xml:space="preserve"><value>Apre Esplora file</value></data>
+  <data name="FolderClick_List" xml:space="preserve"><value>Mostra l’elenco dei file</value></data>
+  <data name="Hotkey_Busy" xml:space="preserve"><value>{0} è già usata da un altro programma. Scegli un’altra scorciatoia.</value></data>
+  <data name="Hotkey_TooSimple" xml:space="preserve"><value>Usa più tasti, ad esempio {0}. Le scorciatoie più semplici servono ad altri programmi.</value></data>
+  <data name="Hotkey_UnknownKey" xml:space="preserve"><value>Questo tasto non può essere usato nella scorciatoia.</value></data>
+  <data name="Hotkey_WritesText" xml:space="preserve"><value>Ctrl + Alt con questo tasto scrive caratteri come € o @. Scegli un’altra scorciatoia.</value></data>
+  <data name="Key_Space" xml:space="preserve"><value>Spazio</value></data>
   <data name="Language_System" xml:space="preserve"><value>Lingua di Windows</value></data>
+  <data name="List_Count" xml:space="preserve"><value>Elementi: {0}, prima i più recenti</value></data>
+  <data name="List_CountMore" xml:space="preserve"><value>I {0} più recenti su {1}</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>Questa cartella è vuota</value></data>
+  <data name="List_Error" xml:space="preserve"><value>Impossibile leggere questa cartella</value></data>
+  <data name="List_Explorer" xml:space="preserve"><value>Apri in Esplora file</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Caricamento…</value></data>
+  <data name="List_Today" xml:space="preserve"><value>oggi</value></data>
+  <data name="List_Yesterday" xml:space="preserve"><value>ieri</value></data>
   <data name="Menu_About" xml:space="preserve"><value>Informazioni su App Bar</value></data>
   <data name="Menu_AddSeparator" xml:space="preserve"><value>Aggiungi separatore</value></data>
   <data name="Menu_AddTile" xml:space="preserve"><value>Aggiungi riquadro</value></data>
@@ -78,27 +105,47 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Impostazioni…</value></data>
   <data name="Menu_TileControls" xml:space="preserve"><value>Controlli</value></data>
   <data name="Menu_TileKindtools" xml:space="preserve"><value>App Kindtools su questo PC</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Monitor scelto (scollegato)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Principale (automatico)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>principale</value></data>
+  <data name="OpenWith_Edge" xml:space="preserve"><value>Bordo dello schermo</value></data>
+  <data name="OpenWith_Hotkey" xml:space="preserve"><value>Solo scorciatoia da tastiera</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>Informazioni</value></data>
   <data name="Settings_AccentColor" xml:space="preserve"><value>Colore d’accento</value></data>
+  <data name="Settings_BarFile" xml:space="preserve"><value>Trasferisci su un altro PC</value></data>
+  <data name="Settings_BarFileText" xml:space="preserve"><value>Salva elementi e aspetto della barra in un file o caricali da un file.</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Cerca aggiornamenti automaticamente</value></data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve"><value>Una volta al giorno App Bar chiede a GitHub se esiste una versione più recente. Non viene inviato alcun dato su di te o sui tuoi programmi.</value></data>
   <data name="Settings_Defaults" xml:space="preserve"><value>Ripristina predefiniti</value></data>
   <data name="Settings_DefaultsTip" xml:space="preserve"><value>I cursori tornano ai valori predefiniti; il colore d’accento e gli interruttori restano invariati.</value></data>
+  <data name="Settings_Export" xml:space="preserve"><value>Esporta…</value></data>
+  <data name="Settings_FolderClick" xml:space="preserve"><value>Clic su una cartella</value></data>
   <data name="Settings_Fullscreen" xml:space="preserve"><value>Non mostrare sopra un gioco, un video o una presentazione a schermo intero</value></data>
   <data name="Settings_General" xml:space="preserve"><value>Generali</value></data>
   <data name="Settings_Glass" xml:space="preserve"><value>Vetro</value></data>
+  <data name="Settings_HideAfterClick" xml:space="preserve"><value>Nascondi la barra dopo il clic su un’icona</value></data>
   <data name="Settings_HideDelay" xml:space="preserve"><value>Ritardo di scomparsa</value></data>
   <data name="Settings_HideDelayTip" xml:space="preserve"><value>Quanto attende la barra dopo che il puntatore è uscito prima di nascondersi.</value></data>
+  <data name="Settings_Hotkey" xml:space="preserve"><value>Scorciatoia da tastiera</value></data>
+  <data name="Settings_HotkeyHint" xml:space="preserve"><value>Fai clic sul campo e premi una nuova scorciatoia.</value></data>
+  <data name="Settings_HotkeyPress" xml:space="preserve"><value>Premi una scorciatoia…</value></data>
   <data name="Settings_Icons" xml:space="preserve"><value>Icone</value></data>
+  <data name="Settings_Import" xml:space="preserve"><value>Importa…</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Lingua</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Si applica subito.</value></data>
+  <data name="Settings_Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MonitorTip" xml:space="preserve"><value>Lo schermo su cui compare la barra. Se quel monitor è scollegato, la barra usa quello principale.</value></data>
   <data name="Settings_Opacity" xml:space="preserve"><value>Opacità</value></data>
   <data name="Settings_OpacityTip" xml:space="preserve"><value>Più è bassa, più lo sfondo traspare attraverso il vetro.</value></data>
+  <data name="Settings_OpenWith" xml:space="preserve"><value>Apri e chiudi la barra con</value></data>
   <data name="Settings_Reveal" xml:space="preserve"><value>Comparsa e scomparsa</value></data>
   <data name="Settings_RevealDelay" xml:space="preserve"><value>Ritardo di comparsa</value></data>
   <data name="Settings_RevealDelayTip" xml:space="preserve"><value>Quanto resta il puntatore sul bordo superiore prima che la barra compaia.</value></data>
   <data name="Settings_Scale" xml:space="preserve"><value>Ingrandimento</value></data>
   <data name="Settings_ScaleTip" xml:space="preserve"><value>Quanto cresce l’icona sotto il puntatore.</value></data>
+  <data name="Settings_SecondRow" xml:space="preserve"><value>Seconda riga di icone</value></data>
+  <data name="Settings_SecondRowTip" xml:space="preserve"><value>Trascina un’icona in basso per metterla nella seconda riga. Se disattivi l’opzione, quelle icone vanno alla fine della prima.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>Avvia App Bar con Windows</value></data>
   <data name="Settings_SupportText" xml:space="preserve"><value>App Bar è gratuito. Se ti risparmia qualche clic ogni giorno, puoi offrirmi un caffè. Aiuta l’app ad andare avanti.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Tema</value></data>

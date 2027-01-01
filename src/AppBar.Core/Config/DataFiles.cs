@@ -38,7 +38,8 @@ public static class DataFiles
 /// <summary>Stan sprawdzania aktualizacji w pliku ustawień (pola <see cref="AppSettings"/>), zapis od razu do pliku.</summary>
 public sealed class StoredUpdateState(SettingsStore store) : IUpdateCheckState
 {
-    private AppSettings current = store.Load();
+    // plik niedostępny: nie wiadomo, czy użytkownik nie wyłączył sprawdzania – wtedy nie pytamy sieci
+    private AppSettings current = store.TryLoadCurrent(out var s) ? s : new AppSettings { CheckForUpdates = false };
 
     public bool CheckForUpdates => current.CheckForUpdates;
 

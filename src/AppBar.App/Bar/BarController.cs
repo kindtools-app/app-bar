@@ -38,7 +38,7 @@ internal sealed class BarController : IDisposable
     private const float LandSeconds = 0.2f;
     private DragPhase dragPhase;
     private int dragIndex = -1;
-    private int? dragGap;
+    private RowSlot? dragGap;
     private float[] shownCenters = [], dragTargets = [];
     private PointF dragIconPos, dragFrom;
     private float dragAnimT;
@@ -55,7 +55,7 @@ internal sealed class BarController : IDisposable
     private Dictionary<string, BarActionState>? freshActionStates; // z wątku tła, przejmuje Pump
     private int actionCheckRunning;
     private EdgeTrigger trigger;
-    private bool pinned, menuOpen, wavePreview;
+    private bool pinned, menuOpen, wavePreview, hotkeyActive;
     private readonly HoldSet held = new();
     private readonly ReleaseWatch dragRelease = new(0.25f); // przycisk puszczony, a komunikat nie dotarł
 
@@ -73,12 +73,19 @@ internal sealed class BarController : IDisposable
 
     public GfxDevice Gfx { get; private set; }
 
+    /// <summary>Ikony zmieniają miejsca (przesuwanie, nowa lista, inny monitor) – lista folderu wskazywałaby złą ikonę.</summary>
+    public event Action? ItemsMoving;
+
+    /// <summary>Urządzenie GPU zaraz zostanie zwolnione – okna, które na nim rysują, muszą się zamknąć.</summary>
+    public event Action? GraphicsReplacing;
+
     public BarController(BarWindow window, AppSettings settings, GfxDevice gfx)
     {
         bar = window;
         Gfx = gfx;
         this.settings = settings;
         trigger = NewTrigger(settings);
+        bar.SecondRow = settings.SecondRow;
 
         bar.Woken += Pump;
         bar.DisplayChanged += OnDisplayChanged;
@@ -160,6 +167,54 @@ internal sealed class BarController : IDisposable
         Hold(HoldReason.Menu, value);
     }
 
+    /// <summary>Pasek otwiera skrót (jest zarejestrowany w Windows); inaczej krawędź ekranu, choćby ustawienia mówiły co innego.</summary>
+    public bool HotkeyActive
+    {
+        get => hotkeyActive;
+        set
+        {
+            if (hotkeyActive == value) return;
+            hotkeyActive = value;
+            ReplaceTrigger();
+            Wake();
+        }
+    }
+
+    /// <summary>Naciśnięty skrót: otwórz albo schowaj pasek. Przy otwartych ustawieniach i menu pasek i tak stoi – nic się nie zmienia.</summary>
+    public void Toggle()
+    {
+        if (!hotkeyActive || pinned || held.Any) return;
+        trigger.Toggle();
+        if (trigger.WantsVisible) QueueActionStateCheck();
+        Log.Info($"skrót: pasek {(trigger.WantsVisible ? "otwarty" : "schowany")}");
+        Wake();
+    }
+
+    private void ReplaceTrigger()
+    {
+        trigger = NewTrigger(settings, hotkeyActive);
+        trigger.SetPinned(pinned || held.Any); // nowy wyzwalacz nie zna stanu starego
+        UpdateZone();
+        UpdateFullscreen();
+    }
+
+    /// <summary>Lista folderu pod paskiem jest otwarta: pasek stoi razem z nią.</summary>
+    public void HoldForFolderList(bool value) => Hold(HoldReason.FolderList, value);
+
+    /// <summary>Środek ikony i dolna krawędź paska na ekranie, do ustawienia listy folderu.</summary>
+    public (Point Anchor, float Scale, Rectangle Monitor) AnchorOf(BarItem item)
+    {
+        int i = IndexOf(item);
+        var bounds = bar.BarScreenBounds;
+        float x = i >= 0 && i < bar.Count ? bar.SlotScreenCenter(bar.CentersDip[i]).X : bounds.Left + bounds.Width / 2;
+        return (new Point((int)x, (int)bounds.Bottom), bar.Scale, bar.Monitor.Bounds);
+    }
+
+    public bool IsOverBarNow(Point screen) => bar.HitScreenBounds.Contains(screen);
+
+    /// <summary>Wciśnięty przycisk myszy gdziekolwiek na ekranie.</summary>
+    public event Action? ButtonDown;
+
     /// <summary>Schowaj od razu (po uruchomieniu programu).</summary>
     public void HideNow()
     {
@@ -179,6 +234,9 @@ internal sealed class BarController : IDisposable
 
     /// <summary>Pozycje na pasku teraz.</summary>
     public IReadOnlyList<BarItem> Items => settings.Items;
+
+    /// <summary>Ustawienia, które teraz pokazuje pasek.</summary>
+    public AppSettings Settings => settings;
 
     /// <summary>Miejsce pozycji na pasku albo -1.</summary>
     public int IndexOf(BarItem item)
@@ -254,9 +312,9 @@ internal sealed class BarController : IDisposable
     private void Insert(IReadOnlyList<BarItem> dropped, Point screen)
     {
         // to samo miejsce, które pokazywała luka
-        int at = Math.Clamp(ExternalGapIndex(screen), 0, settings.Items.Count);
-        var items = settings.Items.ToList();
-        items.InsertRange(at, dropped);
+        var slot = ExternalGap(screen);
+        int at = Math.Clamp(ListIndex(-1, slot), 0, settings.Items.Count);
+        var items = ItemRows.Insert(settings.Items, at, dropped, bar.HasTwoRows ? slot.Row == 1 : null);
         Log.Info($"dodano {dropped.Count} poz. na miejscu {at}: {string.Join(", ", dropped.Select(d => d.DisplayName))}");
         Apply(settings with { Items = items });
     }
@@ -278,23 +336,25 @@ internal sealed class BarController : IDisposable
         bool scaleChanged = Math.Abs(newSettings.MaxScale - old.MaxScale) > 1e-9;
         bool itemsChanged = !SettingsMerge.SameItems(newSettings.Items, old.Items);
         settings = newSettings;
-        if (delaysChanged)
-        {
-            trigger = NewTrigger(settings);
-            trigger.SetPinned(pinned || held.Any); // nowy wyzwalacz nie zna stanu starego
-            UpdateZone();
-            UpdateFullscreen();
-        }
+        if (delaysChanged) ReplaceTrigger();
+        bool rowsChanged = newSettings.SecondRow != old.SecondRow;
+        if (rowsChanged) { CancelDrag(); bar.SecondRow = newSettings.SecondRow; }
         if (scaleChanged) bar.SetMaxScale(settings.MaxScale);
         if (itemsChanged) LoadItems();
         else if (scaleChanged) ReloadIconsForScale();
+        else if (rowsChanged) ShowItems(bar.Icons);
+        else if (newSettings.Language != old.Language && bar.Count == 0) ShowItems(bar.Icons); // napis na pustym pasku
         if (newSettings.HideInFullscreen != old.HideInFullscreen) UpdateFullscreen();
         ApplyGlass();
+        if (newSettings.Monitor != old.Monitor) OnDisplayChanged();
         Wake();
     }
 
     /// <summary>Okno ustawień aktywne: pasek stoi wysunięty (z innymi powodami trzymania liczony osobno).</summary>
     public void HoldForSettings(bool value) => Hold(HoldReason.Settings, value);
+
+    /// <summary>Pierwsze uruchomienie: pasek stoi wysunięty przez kilka sekund, żeby było widać, gdzie jest.</summary>
+    public void HoldForWelcome(bool value) => Hold(HoldReason.Welcome, value);
 
     /// <summary>Podgląd fali na środku paska, gdy kursor nie jest nad paskiem (ruszany suwak w oknie ustawień).</summary>
     public void SetWavePreview(bool value)
@@ -329,11 +389,12 @@ internal sealed class BarController : IDisposable
         return 0xFF0078D4;
     }
 
-    private static EdgeTrigger NewTrigger(AppSettings s) =>
-        new(new EdgeTriggerOptions(s.RevealDelayMs, s.HideDelayMs));
+    private static EdgeTrigger NewTrigger(AppSettings s, bool hotkeyOnly = false) =>
+        new(new EdgeTriggerOptions(s.RevealDelayMs, s.HideDelayMs) { HotkeyOnly = hotkeyOnly });
 
     private void LoadItems()
     {
+        ItemsMoving?.Invoke();
         CancelDrag(); // przebudowa listy w trakcie przesuwania – indeksy by się rozjechały
         var icons = settings.Items
             .Select(i => i.Kind is ItemKind.Separator or ItemKind.Action ? null : IconLoader.Load(i.ParsingName, i.CustomIconPath, bar.IconPixelSize * 2))
@@ -414,7 +475,7 @@ internal sealed class BarController : IDisposable
         if (scales.Length != n) scales = ones.ToArray(); // ta sama liczba pozycji (np. zmiana powiększenia): fala nie zaczyna od zera
         targets = new float[n];
         restCenters = new float[n];
-        BarLayout.Compute(bar.Kinds, ones, M, restCenters);
+        bar.RestCenters(restCenters);
         UpdateZone();
     }
 
@@ -442,7 +503,7 @@ internal sealed class BarController : IDisposable
         if (FrameClock.DebugFps && inZoneY && !lastFedInZone)
             Log.Info($"krawędź: mysz x={x}, strefa {bar.RestZone.Left:F0}..{bar.RestZone.Right:F0}, stan {trigger.State}");
 
-        if (trigger.State == BarVisibility.Hidden && inZoneY && !lastFedInZone &&
+        if (!hotkeyActive && trigger.State == BarVisibility.Hidden && inZoneY && !lastFedInZone &&
             x >= bar.RestZone.Left && x <= bar.RestZone.Right)
         {
             UpdateFullscreen(); // np. F11 w przeglądarce nie zmienia okna pierwszego planu
@@ -459,6 +520,7 @@ internal sealed class BarController : IDisposable
     private void OnButtonDown()
     {
         if (menuOpen) return;
+        ButtonDown?.Invoke();
         if (trigger.State == BarVisibility.Hidden) return;
         trigger.OnMouseDown(Environment.TickCount64);
         Wake();
@@ -466,7 +528,7 @@ internal sealed class BarController : IDisposable
 
     private void UpdateFullscreen()
     {
-        if (!settings.HideInFullscreen) { trigger.SetFullscreen(false); return; }
+        if (!settings.HideInFullscreen || hotkeyActive) { trigger.SetFullscreen(false); return; }
         bool fs = FullscreenDetector.IsFullscreen(bar.Monitor);
         if (FrameClock.DebugFps) Log.Info($"pełny ekran: {fs}");
         trigger.SetFullscreen(fs);
@@ -536,10 +598,17 @@ internal sealed class BarController : IDisposable
         // fala: liczona na układzie spoczynkowym, żeby pozycje pod kursorem nie uciekały
         float? mx = null;
         if (dragPhase == DragPhase.None && slide.Visible && trigger.State == BarVisibility.Shown && bar.HitScreenBounds.Contains(mouseX, mouseY))
-            mx = (mouseX - bar.RestZone.Left) / bar.Scale;
+            mx = bar.HasTwoRows ? bar.ScreenToBarDip(mouseX) : (mouseX - bar.RestZone.Left) / bar.Scale;
         bool preview = wavePreview && mx is null && dragPhase == DragPhase.None && restCenters.Length > 0;
         if (preview) mx = (restCenters[0] + restCenters[^1]) / 2; // fala na środku, bez podpisu
-        Magnifier.Targets(bar.Kinds, restCenters, mx, M.Unit, (float)settings.MaxScale, (float)settings.WaveRange, targets);
+        bool two = bar.HasTwoRows;
+        int row = !two || preview ? 0 : bar.RowAtScreen(mouseY);
+        float maxScale = (float)(two ? Math.Min(settings.MaxScale, TwoRows.MaxScale) : settings.MaxScale);
+        if (two && mx is float anchor) bar.SetWaveAnchor(row, anchor);
+        Magnifier.Targets(bar.Kinds, restCenters, mx, M.Unit, maxScale, (float)settings.WaveRange, targets);
+        if (two)
+            for (int i = 0; i < targets.Length; i++)
+                if (bar.Rows[i] != row) targets[i] = 1; // fala tylko w rzędzie pod kursorem
 
         bool settled = true;
         int label = -1;
@@ -549,13 +618,14 @@ internal sealed class BarController : IDisposable
             scales[i] = Smoother.Step(scales[i], targets[i], dt);
             if (Smoother.IsSettled(scales[i], targets[i])) scales[i] = targets[i];
             else settled = false;
-            if (!preview && scales[i] > best) { best = scales[i]; label = i; }
+            if (!preview && scales[i] > best && (!two || mx is null || bar.Rows[i] == row)) { best = scales[i]; label = i; }
         }
 
+        if (held.Has(HoldReason.FolderList)) label = -1; // lista zaczyna się tam, gdzie podpis
         bool external = dragPhase is DragPhase.External or DragPhase.ExternalClosing;
         bool dragBusy = dragPhase != DragPhase.None && (external ? ExternalStep(dt) : DragStep(dt));
         if (dragPhase is DragPhase.External or DragPhase.ExternalClosing) bar.Apply(scales, slide.Position, -1, shownCenters, -1, shownWidth);
-        else if (dragPhase != DragPhase.None) bar.Apply(scales, slide.Position, -1, shownCenters, dragIndex);
+        else if (dragPhase != DragPhase.None) bar.Apply(scales, slide.Position, -1, shownCenters, dragIndex, bar.HasTwoRows ? shownWidth : 0);
         else bar.Apply(scales, slide.Position, label);
         if (slide.Visible && !bar.IsVisible) bar.Show(); // po Apply, żeby nie mignęła stara klatka
         trigger.SetBarBounds(slide.Visible ? bar.HitScreenBounds : null);
@@ -575,11 +645,13 @@ internal sealed class BarController : IDisposable
     private unsafe void OnDragStarted(int index, Point screen)
     {
         if (menuOpen || index < 0 || index >= bar.Count || dragPhase != DragPhase.None) { bar.AbortDrag(); return; }
+        ItemsMoving?.Invoke();
         dragIndex = index;
         dragPhase = DragPhase.Dragging;
-        dragGap = index;
-        shownCenters = bar.CentersDip.ToArray(); // start z obecnych (z falą) – fala gaśnie, luka się układa
+        dragGap = null;
+        shownCenters = StartCenters(); // start z obecnych (z falą) – fala gaśnie, luka się układa
         dragTargets = new float[shownCenters.Length];
+        shownWidth = bar.RestWidthDip;
         Hold(HoldReason.Reorder, true);
         dragRelease.Reset();
         var content = bar.RenderDragSurface(Gfx, index, out int w, out int h);
@@ -599,10 +671,11 @@ internal sealed class BarController : IDisposable
             if (bar.Count == 0) return; // pusty pasek – napis-podpowiedź, bez luki
             if (dragPhase == DragPhase.None)
             {
-                shownCenters = bar.CentersDip.ToArray();
+                shownCenters = StartCenters();
                 dragTargets = new float[shownCenters.Length];
-                shownWidth = targetWidth = BarLayout.Compute(bar.Kinds, Ones(bar.Count), M, dragTargets);
+                shownWidth = targetWidth = ExternalCenters(null);
             }
+            ItemsMoving?.Invoke();
             dragPhase = DragPhase.External;
         }
         Wake();
@@ -615,22 +688,62 @@ internal sealed class BarController : IDisposable
         return a;
     }
 
-    /// <summary>Miejsce wstawienia z zewnątrz (0..n) wg środków spoczynkowych; poza paskiem – na koniec.</summary>
-    private int ExternalGapIndex(Point screen)
+    /// <summary>Środki z ostatniej klatki w układzie przeciągania; przy włączonym drugim rzędzie robi na niego miejsce.</summary>
+    private float[] StartCenters()
+    {
+        if (!bar.SecondRow) return bar.CentersDip.ToArray();
+        var centers = bar.CentersFromMiddle();
+        bar.SecondRowOpen = true;
+        return centers;
+    }
+
+    /// <summary>Koniec przeciągania: pusty drugi rząd znika.</summary>
+    private void CloseSecondRow()
+    {
+        if (!bar.SecondRowOpen) return;
+        bar.SecondRowOpen = false;
+        bar.RestCenters(restCenters);
+        UpdateZone();
+    }
+
+    /// <summary>Miejsce wstawienia z zewnątrz wg środków spoczynkowych; poza paskiem – na koniec.</summary>
+    private RowSlot ExternalGap(Point screen)
     {
         int n = bar.Count;
-        if (n == 0) return 0;
+        if (n == 0) return default;
+        float x = bar.ScreenToBarDip(screen.X);
+        if (bar.HasTwoRows) return TwoRows.SlotAt(bar.Kinds, bar.Rows, -1, M, bar.RowAtScreen(screen.Y), x);
         var rest = new float[n];
         BarLayout.Compute(bar.Kinds, Ones(n), M, rest);
-        return BarLayout.InsertIndex(rest, bar.ScreenToBarDip(screen.X));
+        return new RowSlot(0, BarLayout.InsertIndex(rest, x));
     }
+
+    private float ExternalCenters(RowSlot? gap) => bar.HasTwoRows
+        ? TwoRows.Rest(bar.Kinds, bar.Rows, M, dragTargets, gap: gap)
+        : ReorderLayout.CentersWithInsert(bar.Kinds, gap?.Index, SlotKind.Item, M, dragTargets);
+
+    /// <summary>Miejsce przeciąganej ikony pod kursorem.</summary>
+    private RowSlot DragSlot(PointF screen)
+    {
+        float x = bar.ScreenToBarDip(screen.X);
+        return bar.HasTwoRows
+            ? TwoRows.SlotAt(bar.Kinds, bar.Rows, dragIndex, M, bar.RowAtScreen(screen.Y), x)
+            : new RowSlot(0, ReorderLayout.TargetIndex(bar.Kinds, dragIndex, M, x));
+    }
+
+    private void LayOutDrag()
+    {
+        if (bar.HasTwoRows) targetWidth = TwoRows.Rest(bar.Kinds, bar.Rows, M, dragTargets, dragIndex, dragGap);
+        else ReorderLayout.Centers(bar.Kinds, dragIndex, dragGap?.Index, M, dragTargets);
+    }
+
+    private int ListIndex(int moved, RowSlot slot) => bar.HasTwoRows ? TwoRows.ListIndex(bar.Rows, moved, slot) : slot.Index;
 
     /// <summary>Klatka luki dla przeciągania z zewnątrz. True, dopóki potrzebne są kolejne.</summary>
     private bool ExternalStep(float dt)
     {
-        if (shownCenters.Length != bar.Count) { dragPhase = DragPhase.None; return false; }
-        int? gap = dragPhase == DragPhase.External && IsOverBar(externalCursor) ? ExternalGapIndex(externalCursor) : null;
-        targetWidth = ReorderLayout.CentersWithInsert(bar.Kinds, gap, SlotKind.Item, M, dragTargets);
+        if (shownCenters.Length != bar.Count) { dragPhase = DragPhase.None; CloseSecondRow(); return false; }
+        targetWidth = ExternalCenters(dragPhase == DragPhase.External && IsOverBar(externalCursor) ? ExternalGap(externalCursor) : null);
 
         bool settled = true;
         for (int i = 0; i < shownCenters.Length; i++)
@@ -646,6 +759,8 @@ internal sealed class BarController : IDisposable
         if (dragPhase == DragPhase.ExternalClosing && settled)
         {
             dragPhase = DragPhase.None;
+            CloseSecondRow();
+            Wake();
             return false;
         }
         return dragPhase == DragPhase.External || !settled;
@@ -663,8 +778,8 @@ internal sealed class BarController : IDisposable
     private void FinishDrag(bool dropOnBar)
     {
         if (dragPhase != DragPhase.Dragging) return;
-        dragGap = dropOnBar ? ReorderLayout.TargetIndex(bar.Kinds, dragIndex, M, bar.ScreenToBarDip(dragIconPos.X)) : null;
-        ReorderLayout.Centers(bar.Kinds, dragIndex, dragGap, M, dragTargets);
+        dragGap = dropOnBar ? DragSlot(dragIconPos) : null;
+        LayOutDrag();
         dragFrom = dragIconPos;
         dragShrink = bar.DragShrink(dragIndex);
         dragAnimT = 0;
@@ -691,8 +806,8 @@ internal sealed class BarController : IDisposable
                 return true;
             }
             var cur = new PointF(mouseX, mouseY);
-            dragGap = IsOverBar(cur) ? ReorderLayout.TargetIndex(bar.Kinds, dragIndex, M, bar.ScreenToBarDip(cur.X)) : null;
-            ReorderLayout.Centers(bar.Kinds, dragIndex, dragGap, M, dragTargets);
+            dragGap = IsOverBar(cur) ? DragSlot(cur) : null;
+            LayOutDrag();
             dragIconPos = cur;
         }
 
@@ -703,11 +818,16 @@ internal sealed class BarController : IDisposable
             if (Smoother.IsSettled(shownCenters[i], dragTargets[i])) shownCenters[i] = dragTargets[i];
             else settled = false;
         }
+        if (bar.HasTwoRows) // ikona przechodzi między rzędami, więc szerokość się zmienia
+        {
+            shownWidth = Smoother.Step(shownWidth, targetWidth, dt);
+            if (Smoother.IsSettled(shownWidth, targetWidth)) shownWidth = targetWidth;
+        }
 
         if (dragPhase != DragPhase.Dragging)
         {
             dragAnimT = Math.Min(1, dragAnimT + dt / LandSeconds);
-            var to = bar.SlotScreenCenter(dragTargets[dragIndex]);
+            var to = bar.SlotScreenCenter(dragTargets[dragIndex], dragGap?.Row ?? bar.Rows[dragIndex]);
             float e = Easing.Slide(dragAnimT);
             dragIconPos = new PointF(dragFrom.X + (to.X - dragFrom.X) * e, dragFrom.Y + (to.Y - dragFrom.Y) * e);
             // kopia maleje do rozmiaru kafelka w pasku i nabiera pełnego krycia razem z dojazdem – bez skoku na końcu
@@ -728,31 +848,34 @@ internal sealed class BarController : IDisposable
     {
         var phase = dragPhase;
         int from = dragIndex;
-        int? to = dragGap;
+        bool two = bar.HasTwoRows;
+        int? to = dragGap is { } slot ? ListIndex(from, slot) : null;
+        bool low = dragGap?.Row == 1;
         dragPhase = DragPhase.None;
         dragIndex = -1;
         Hold(HoldReason.Reorder, false);
 
-        bool moved = phase == DragPhase.Landing && to is int at0 && at0 != from;
+        bool moved = phase == DragPhase.Landing && to is int at0 && (at0 != from || (two && low != settings.Items[from].SecondRow));
+        bar.SecondRowOpen = false;
         if (moved && to is int at)
         {
             // bez przebudowy paska: te same kafelki w nowej kolejności (przebudowa = chwilowe zgaśnięcie, „mignięcie”)
-            settings = settings with { Items = Reorder.Move(settings.Items, from, at) };
+            settings = settings with { Items = ItemRows.Move(settings.Items, from, at, two ? low : null) };
             bar.MoveSlot(from, at, settings.Items);
             scales = Reorder.Move(scales, from, at).ToArray();
             int n = bar.Count;
             targets = new float[n];
             restCenters = new float[n];
-            BarLayout.Compute(bar.Kinds, Ones(n), M, restCenters);
-            UpdateZone();
             Log.Info($"przesunięto z miejsca {from} na {at}");
         }
         else
         {
             Array.Fill(scales, 1f); // fala wraca od spoczynku
         }
+        bar.RestCenters(restCenters);
         // najpierw klatka z kafelkiem z powrotem w pasku, dopiero potem znika unoszona kopia – nigdy żadnego
         bar.Apply(scales, slide.Position, -1);
+        UpdateZone(); // po Apply: strefa ma szerokość nowego układu
         dragIcon.Hide();
         if (moved) SettingsChanged?.Invoke(settings);
     }
@@ -763,6 +886,7 @@ internal sealed class BarController : IDisposable
         if (dragPhase == DragPhase.None) return;
         dragPhase = DragPhase.None;
         dragIndex = -1;
+        CloseSecondRow();
         bar.AbortDrag();
         dragIcon.Hide();
         Hold(HoldReason.Reorder, false);
@@ -787,6 +911,7 @@ internal sealed class BarController : IDisposable
             bar.ScheduleGraphicsRecheck(2000);
             return;
         }
+        GraphicsReplacing?.Invoke();
         Gfx.Dispose();
         Gfx = fresh;
         Log.Info("GPU device lost → recreated");
@@ -797,7 +922,7 @@ internal sealed class BarController : IDisposable
     {
         var all = Monitors.Enumerate();
         desktop = all.Select(m => m.Bounds).ToArray();
-        if (MonitorPicker.Pick(all) is not MonitorInfo picked) return;
+        if (MonitorPicker.Pick(all, settings.Monitor) is not MonitorInfo picked) return;
         var old = bar.Monitor;
         if (picked.DeviceName == old.DeviceName && picked.Bounds == old.Bounds && picked.Dpi == old.Dpi) return;
 

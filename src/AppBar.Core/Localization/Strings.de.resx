@@ -40,10 +40,22 @@
   <data name="Action_Previous" xml:space="preserve"><value>Vorheriger Titel</value></data>
   <data name="Action_Unmute" xml:space="preserve"><value>Ton stumm · zum Einschalten klicken</value></data>
   <data name="Action_UnmuteMic" xml:space="preserve"><value>Mikrofon stumm · zum Einschalten klicken</value></data>
+  <data name="Balloon_HotkeyText" xml:space="preserve"><value>Ein anderes Programm verwendet {0}. Bis es frei ist, öffnet sich die Leiste am oberen Bildschirmrand.</value></data>
+  <data name="Balloon_HotkeyTitle" xml:space="preserve"><value>Tastenkombination ist belegt</value></data>
   <data name="Balloon_UpdateText" xml:space="preserve"><value>Hier klicken, um die Neuerungen zu sehen und sie zu installieren.</value></data>
   <data name="Balloon_UpdateTitle" xml:space="preserve"><value>App Bar {0} ist verfügbar</value></data>
   <data name="Balloon_UpdatedText" xml:space="preserve"><value>Version {0} ist installiert.</value></data>
   <data name="Balloon_UpdatedTitle" xml:space="preserve"><value>App Bar aktualisiert</value></data>
+  <data name="Balloon_WelcomeText" xml:space="preserve"><value>Bewegen Sie die Maus zur Mitte des oberen Bildschirmrands, dann fährt die Leiste heraus. Ziehen Sie Programme und Ordner darauf.</value></data>
+  <data name="Balloon_WelcomeTitle" xml:space="preserve"><value>App Bar ist bereit</value></data>
+  <data name="BarFile_Confirm" xml:space="preserve"><value>Aktuelle Leiste ersetzen? Einträge jetzt: {0}, Einträge in der Datei: {1}. Auch das Aussehen der Leiste ändert sich.</value></data>
+  <data name="BarFile_Exported" xml:space="preserve"><value>Gespeicherte Einträge: {0}. Datei: {1}</value></data>
+  <data name="BarFile_Filter" xml:space="preserve"><value>App-Bar-Datei</value></data>
+  <data name="BarFile_Imported" xml:space="preserve"><value>Geladene Einträge: {0}. Um die vorherige Leiste wiederherzustellen, importieren Sie: {1}</value></data>
+  <data name="BarFile_NotBarFile" xml:space="preserve"><value>Das ist keine App-Bar-Datei. Es wurde nichts geändert.</value></data>
+  <data name="BarFile_ReadError" xml:space="preserve"><value>Die Datei konnte nicht gelesen werden: {0}</value></data>
+  <data name="BarFile_SettingsBusy" xml:space="preserve"><value>Die Einstellungsdatei ist belegt. Versuchen Sie es gleich noch einmal.</value></data>
+  <data name="BarFile_WriteError" xml:space="preserve"><value>Die Datei konnte nicht gespeichert werden: {0}</value></data>
   <data name="Bar_EmptyHint" xml:space="preserve"><value>Programm oder Ordner hierher ziehen</value></data>
   <data name="Edit_AllFiles" xml:space="preserve"><value>Alle Dateien</value></data>
   <data name="Edit_Arguments" xml:space="preserve"><value>Befehlszeilenargumente</value></data>
@@ -67,7 +79,22 @@
   <data name="Error_SaveLast" xml:space="preserve"><value>Die letzte Änderung konnte nicht gespeichert werden: Die Einstellungsdatei ist belegt.</value></data>
   <data name="Error_SettingsWindow" xml:space="preserve"><value>Das Einstellungsfenster konnte nicht geöffnet werden.</value></data>
   <data name="Error_Startup" xml:space="preserve"><value>Die Autostart-Einstellung von Windows konnte nicht geändert werden.</value></data>
+  <data name="FolderClick_Explorer" xml:space="preserve"><value>Öffnet den Explorer</value></data>
+  <data name="FolderClick_List" xml:space="preserve"><value>Zeigt eine Dateiliste</value></data>
+  <data name="Hotkey_Busy" xml:space="preserve"><value>{0} wird bereits von einem anderen Programm verwendet. Wählen Sie eine andere Tastenkombination.</value></data>
+  <data name="Hotkey_TooSimple" xml:space="preserve"><value>Verwenden Sie mehr Tasten, zum Beispiel {0}. Einfachere Kombinationen brauchen andere Programme.</value></data>
+  <data name="Hotkey_UnknownKey" xml:space="preserve"><value>Diese Taste kann nicht verwendet werden.</value></data>
+  <data name="Hotkey_WritesText" xml:space="preserve"><value>Strg + Alt mit dieser Taste schreibt Zeichen wie € oder @. Wählen Sie eine andere Tastenkombination.</value></data>
+  <data name="Key_Space" xml:space="preserve"><value>Leertaste</value></data>
   <data name="Language_System" xml:space="preserve"><value>Windows-Sprache</value></data>
+  <data name="List_Count" xml:space="preserve"><value>Elemente: {0}, neueste zuerst</value></data>
+  <data name="List_CountMore" xml:space="preserve"><value>Neueste {0} von {1}</value></data>
+  <data name="List_Empty" xml:space="preserve"><value>Dieser Ordner ist leer</value></data>
+  <data name="List_Error" xml:space="preserve"><value>Dieser Ordner konnte nicht gelesen werden</value></data>
+  <data name="List_Explorer" xml:space="preserve"><value>Im Explorer öffnen</value></data>
+  <data name="List_Loading" xml:space="preserve"><value>Wird geladen…</value></data>
+  <data name="List_Today" xml:space="preserve"><value>heute</value></data>
+  <data name="List_Yesterday" xml:space="preserve"><value>gestern</value></data>
   <data name="Menu_About" xml:space="preserve"><value>Über App Bar</value></data>
   <data name="Menu_AddSeparator" xml:space="preserve"><value>Trennlinie hinzufügen</value></data>
   <data name="Menu_AddTile" xml:space="preserve"><value>Kachel hinzufügen</value></data>
@@ -78,27 +105,47 @@
   <data name="Menu_Settings" xml:space="preserve"><value>Einstellungen…</value></data>
   <data name="Menu_TileControls" xml:space="preserve"><value>Steuerung</value></data>
   <data name="Menu_TileKindtools" xml:space="preserve"><value>Kindtools-Apps auf diesem PC</value></data>
+  <data name="Monitor_Disconnected" xml:space="preserve"><value>Gewählter Monitor (getrennt)</value></data>
+  <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} · {1} × {2}</value></data>
+  <data name="Monitor_Main" xml:space="preserve"><value>Hauptmonitor (automatisch)</value></data>
+  <data name="Monitor_Primary" xml:space="preserve"><value>Hauptmonitor</value></data>
+  <data name="OpenWith_Edge" xml:space="preserve"><value>Bildschirmrand</value></data>
+  <data name="OpenWith_Hotkey" xml:space="preserve"><value>Nur Tastenkombination</value></data>
   <data name="Settings_AboutButton" xml:space="preserve"><value>Über App Bar</value></data>
   <data name="Settings_AccentColor" xml:space="preserve"><value>Akzentfarbe</value></data>
+  <data name="Settings_BarFile" xml:space="preserve"><value>Auf einen anderen PC übertragen</value></data>
+  <data name="Settings_BarFileText" xml:space="preserve"><value>Einträge und Aussehen der Leiste in einer Datei speichern oder daraus laden.</value></data>
   <data name="Settings_CheckUpdates" xml:space="preserve"><value>Automatisch nach Updates suchen</value></data>
   <data name="Settings_CheckUpdatesTip" xml:space="preserve"><value>Einmal täglich fragt App Bar bei GitHub nach einer neueren Version. Es werden keine Daten über Sie oder Ihre Programme gesendet.</value></data>
   <data name="Settings_Defaults" xml:space="preserve"><value>Standard wiederherstellen</value></data>
   <data name="Settings_DefaultsTip" xml:space="preserve"><value>Die Regler kehren zu ihren Standardwerten zurück; Akzentfarbe und Schalter bleiben unverändert.</value></data>
+  <data name="Settings_Export" xml:space="preserve"><value>Exportieren…</value></data>
+  <data name="Settings_FolderClick" xml:space="preserve"><value>Klick auf einen Ordner</value></data>
   <data name="Settings_Fullscreen" xml:space="preserve"><value>Nicht über einem Spiel, Video oder einer Präsentation im Vollbild anzeigen</value></data>
   <data name="Settings_General" xml:space="preserve"><value>Allgemein</value></data>
   <data name="Settings_Glass" xml:space="preserve"><value>Glas</value></data>
+  <data name="Settings_HideAfterClick" xml:space="preserve"><value>Leiste nach dem Klick auf ein Symbol ausblenden</value></data>
   <data name="Settings_HideDelay" xml:space="preserve"><value>Verzögerung beim Ausblenden</value></data>
   <data name="Settings_HideDelayTip" xml:space="preserve"><value>Wie lange die Leiste wartet, nachdem der Mauszeiger sie verlassen hat, bevor sie verschwindet.</value></data>
+  <data name="Settings_Hotkey" xml:space="preserve"><value>Tastenkombination</value></data>
+  <data name="Settings_HotkeyHint" xml:space="preserve"><value>Klicken Sie auf das Feld und drücken Sie eine neue Tastenkombination.</value></data>
+  <data name="Settings_HotkeyPress" xml:space="preserve"><value>Tastenkombination drücken…</value></data>
   <data name="Settings_Icons" xml:space="preserve"><value>Symbole</value></data>
+  <data name="Settings_Import" xml:space="preserve"><value>Importieren…</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Sprache</value></data>
   <data name="Settings_LanguageHint" xml:space="preserve"><value>Wird sofort übernommen.</value></data>
+  <data name="Settings_Monitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="Settings_MonitorTip" xml:space="preserve"><value>Der Bildschirm, auf dem die Leiste erscheint. Ist dieser Monitor getrennt, wird der Hauptmonitor verwendet.</value></data>
   <data name="Settings_Opacity" xml:space="preserve"><value>Deckkraft</value></data>
   <data name="Settings_OpacityTip" xml:space="preserve"><value>Je niedriger, desto mehr Hintergrund scheint durch das Glas.</value></data>
+  <data name="Settings_OpenWith" xml:space="preserve"><value>Leiste öffnen und schließen mit</value></data>
   <data name="Settings_Reveal" xml:space="preserve"><value>Ein- und Ausblenden</value></data>
   <data name="Settings_RevealDelay" xml:space="preserve"><value>Verzögerung beim Einblenden</value></data>
   <data name="Settings_RevealDelayTip" xml:space="preserve"><value>Wie lange der Mauszeiger am oberen Rand verweilt, bevor die Leiste herausfährt.</value></data>
   <data name="Settings_Scale" xml:space="preserve"><value>Vergrößerung</value></data>
   <data name="Settings_ScaleTip" xml:space="preserve"><value>Wie stark das Symbol unter dem Mauszeiger wächst.</value></data>
+  <data name="Settings_SecondRow" xml:space="preserve"><value>Zweite Symbolreihe</value></data>
+  <data name="Settings_SecondRowTip" xml:space="preserve"><value>Ziehen Sie ein Symbol nach unten, um es in die zweite Reihe zu setzen. Nach dem Ausschalten stehen diese Symbole am Ende der ersten Reihe.</value></data>
   <data name="Settings_StartWithWindows" xml:space="preserve"><value>App Bar mit Windows starten</value></data>
   <data name="Settings_SupportText" xml:space="preserve"><value>App Bar ist kostenlos. Wenn sie Ihnen jeden Tag ein paar Klicks erspart, können Sie mir einen Kaffee spendieren. Das hält die App am Leben.</value></data>
   <data name="Settings_Theme" xml:space="preserve"><value>Design</value></data>

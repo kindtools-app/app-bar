@@ -44,14 +44,19 @@ internal sealed unsafe class BarWindow : IDisposable
     private SlotKind[] kinds = [];
     private float[] centers = [], lastScales = [], scratch = [];
     // przeciąganie: pozycja niewidoczna w pasku (jedzie w okienku ikony) i ostatnie położenie paska dla SlotScreenCenter
-    private int hiddenIndex = -1, lastBarLeft, lastOffY;
-    private float lastTileTop;
+    private int hiddenIndex = -1, lastOffY;
+    private float lastOrigin;
+    // dwa rzędy (TwoRows): położenia od środka paska, który stoi w miejscu
+    private int[] rows = [];
+    private bool secondRow, secondRowOpen, tallShown;
+    private float anchorTop, anchorBottom;
+    private IDCompositionSurface* bgTallSurface, noiseTallSurface;
     private int labelIndex = -1, labelW, labelH, lastLabel = -1;
     private float lastSlide;
 
     // geometria w px okna
     private bool windowPosPending;
-    private int winX, winY, winW, winH, topGap, barH, capPx, padPx, restPx, maxPx, sepW, sepH, noiseW;
+    private int winX, winY, winW, winH, topGap, barH, barTallH, capPx, padPx, restPx, maxPx, sepW, sepH, noiseW;
 
     // przydymione szkło bez rozmycia systemowego (rozmycie DWM na Win10 zawsze kryje cały prostokąt okna,
     // regionu nie słucha – docs/spike-rozmycie.md): odcień makiety A, gęstszy dla czytelności, + drobny szum
@@ -135,6 +140,9 @@ internal sealed unsafe class BarWindow : IDisposable
     /// <summary>Lewa i prawa krawędź paska przy skali 1 (ekran, px) – szerokość strefy wyczuwania.</summary>
     public (float Left, float Right) RestZone { get; private set; }
 
+    /// <summary>Szerokość paska przy skali 1 (DIP).</summary>
+    public float RestWidthDip => (RestZone.Right - RestZone.Left) / s;
+
     public HWND ContentHwnd => content;
 
     public MonitorInfo Monitor => monitor;
@@ -183,6 +191,7 @@ internal sealed unsafe class BarWindow : IDisposable
         s = monitor.Dpi / 96f;
         topGap = (int)Math.Round(8 * s);
         barH = (int)Math.Round(60 * s);
+        barTallH = (int)Math.Round(TwoRows.Height(M) * s);
         radiusPx = 20 * s;
         capPx = (int)Math.Ceiling(radiusPx) + 1;
         padPx = (int)Math.Ceiling(6 * s);
@@ -203,6 +212,7 @@ internal sealed unsafe class BarWindow : IDisposable
         int oldX = winX, oldY = winY, oldW = winW, oldH = winH;
         winW = (int)Math.Ceiling(Math.Max(maxBarW, 360 * s)) + 2 * margin;
         winH = topGap + (int)Math.Ceiling(M.PadY * s) + limitPx + (int)Math.Ceiling(40 * s);
+        if (secondRow) winH += (int)Math.Ceiling(M.Unit * s);
         winX = monitor.Bounds.Left + (monitor.Bounds.Width - winW) / 2;
         winY = monitor.Bounds.Top;
 
@@ -235,6 +245,7 @@ internal sealed unsafe class BarWindow : IDisposable
 
         var noise = GlassNoise.Create(noiseW, barH, seed: 1, alpha: NoiseAlpha);
         bgSurface = TileRenderer.Background(g, capPx, barH, radiusPx, glassColor, glassOpacity, noise, noiseW);
+        tallShown = false;
         bgL = NewVisual(); bgM = NewVisual(); bgR = NewVisual();
         foreach (var v in new[] { (nint)bgL, (nint)bgM, (nint)bgR })
         {
@@ -242,16 +253,22 @@ internal sealed unsafe class BarWindow : IDisposable
             vis->SetContent((Windows.Win32.System.Com.IUnknown*)bgSurface);
             root->AddVisual(vis, false, null);
         }
-        var cl = new D2D_RECT_F { left = 0, top = 0, right = capPx, bottom = barH };
+        var cl = new D2D_RECT_F { left = 0, top = 0, right = capPx, bottom = TallestH };
         bgL->SetClip(&cl);
-        var cm = new D2D_RECT_F { left = capPx, top = 0, right = capPx + 1, bottom = barH };
+        var cm = new D2D_RECT_F { left = capPx, top = 0, right = capPx + 1, bottom = TallestH };
         bgM->SetClip(&cm);
         bgM->SetBitmapInterpolationMode(DCOMPOSITION_BITMAP_INTERPOLATION_MODE.DCOMPOSITION_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR);
-        var cr = new D2D_RECT_F { left = capPx + 1, top = 0, right = 2 * capPx + 1, bottom = barH };
+        var cr = new D2D_RECT_F { left = capPx + 1, top = 0, right = 2 * capPx + 1, bottom = TallestH };
         bgR->SetClip(&cr);
 
         // kolejność warstw jawnie przez widok odniesienia: tło < szum < kafelki < etykieta
         noiseSurface = TileRenderer.NoiseStrip(g, noise, noiseW, barH);
+        if (secondRow)
+        {
+            var tall = GlassNoise.Create(noiseW, barTallH, seed: 1, alpha: NoiseAlpha);
+            bgTallSurface = TileRenderer.Background(g, capPx, barTallH, radiusPx, glassColor, glassOpacity, tall, noiseW);
+            noiseTallSurface = TileRenderer.NoiseStrip(g, tall, noiseW, barTallH);
+        }
         noiseVisual = NewVisual();
         noiseVisual->SetContent((Windows.Win32.System.Com.IUnknown*)noiseSurface);
         root->AddVisual(noiseVisual, true, bgR);
@@ -270,6 +287,20 @@ internal sealed unsafe class BarWindow : IDisposable
             root->AddVisual(hintVisual, true, noiseVisual);
         }
         treeReady = true;
+    }
+
+    private int TallestH => secondRow ? barTallH : barH;
+
+    /// <summary>Szkło na jeden albo dwa rzędy (podmiana treści w tej samej klatce co ikony).</summary>
+    private void SetTall(bool tall)
+    {
+        if (tall == tallShown) return;
+        tallShown = tall;
+        var bg = (Windows.Win32.System.Com.IUnknown*)(tall ? bgTallSurface : bgSurface);
+        bgL->SetContent(bg);
+        bgM->SetContent(bg);
+        bgR->SetContent(bg);
+        noiseVisual->SetContent((Windows.Win32.System.Com.IUnknown*)(tall ? noiseTallSurface : noiseSurface));
     }
 
     /// <summary>Szerokość paska w DIP przy danych skalach (pusty pasek mieści napis-podpowiedź).</summary>
@@ -353,8 +384,8 @@ internal sealed unsafe class BarWindow : IDisposable
     public IReadOnlyList<IconBitmap?> Icons => slots.Select(x => x.Icon).ToList();
 
     /// <summary>Środek miejsca o środku <paramref name="centerDip"/> na ekranie (px) przy ostatniej klatce.</summary>
-    public PointF SlotScreenCenter(float centerDip) =>
-        new(winX + lastBarLeft + centerDip * s, winY + lastOffY + lastTileTop + restPx / 2f);
+    public PointF SlotScreenCenter(float centerDip, int row = 0) =>
+        new(winX + lastOrigin + centerDip * s, winY + lastOffY + topGap + TwoRows.TileTop(row, 1, M) * s + restPx / 2f);
 
     /// <summary>Przerwij przeciąganie (Esc, przebudowa listy): bez kliku, z <see cref="DragCancelled"/>.</summary>
     public void AbortDrag()
@@ -373,7 +404,7 @@ internal sealed unsafe class BarWindow : IDisposable
         Release(ref labelSurface);
         ReleaseV(ref labelVisual);
         ReleaseV(ref bgL); ReleaseV(ref bgM); ReleaseV(ref bgR); ReleaseV(ref noiseVisual); ReleaseV(ref hintVisual);
-        Release(ref bgSurface); Release(ref noiseSurface); Release(ref hintSurface); hintW = hintH = 0;
+        Release(ref bgSurface); Release(ref noiseSurface); Release(ref bgTallSurface); Release(ref noiseTallSurface); Release(ref hintSurface); hintW = hintH = 0;
         ReleaseV(ref root);
         if (!keepTarget && target != null) { target->Release(); target = null; }
     }
@@ -440,6 +471,9 @@ internal sealed unsafe class BarWindow : IDisposable
         if (!treeReady || bgSurface == null) return;
         var noise = GlassNoise.Create(noiseW, barH, seed: 1, alpha: NoiseAlpha);
         TileRenderer.DrawBackground(g, bgSurface, capPx, barH, radiusPx, glassColor, glassOpacity, noise, noiseW);
+        if (bgTallSurface != null)
+            TileRenderer.DrawBackground(g, bgTallSurface, capPx, barTallH, radiusPx, glassColor, glassOpacity,
+                GlassNoise.Create(noiseW, barTallH, seed: 1, alpha: NoiseAlpha), noiseW);
         g.DComp->Commit();
     }
 
@@ -463,6 +497,7 @@ internal sealed unsafe class BarWindow : IDisposable
             });
         }
         kinds = slots.Select(x => x.Kind).ToArray();
+        UpdateRows();
         centers = new float[kinds.Length];
         scratch = new float[kinds.Length];
         hiddenIndex = -1;
@@ -485,11 +520,64 @@ internal sealed unsafe class BarWindow : IDisposable
         slots.Insert(Math.Clamp(insertAt, 0, slots.Count), moved);
         for (int i = 0; i < slots.Count; i++) slots[i].Item = items[i];
         kinds = slots.Select(x => x.Kind).ToArray();
+        UpdateRows();
         lastScales = AppBar.Core.Layout.Reorder.Move(lastScales, from, insertAt).ToArray();
         hiddenIndex = -1;
         labelIndex = -1; // etykieta pod nowym indeksem – SetLabel ją odtworzy
         if (labelVisual != null) labelVisual->SetContent(null);
         Release(ref labelSurface);
+    }
+
+    private void UpdateRows() => rows = slots.Select(x => secondRow && x.Item.SecondRow ? 1 : 0).ToArray();
+
+    /// <summary>Drugi rząd dozwolony w ustawieniach; działa od następnego <see cref="SetItems"/>.</summary>
+    public bool SecondRow
+    {
+        get => secondRow;
+        set => secondRow = value;
+    }
+
+    /// <summary>Miejsce na drugi rząd, także pusty – na czas przeciągania.</summary>
+    public bool SecondRowOpen
+    {
+        get => secondRowOpen;
+        set => secondRowOpen = value && secondRow;
+    }
+
+    /// <summary>Pasek ma teraz dwa rzędy: położenia X są od środka paska, nie od lewej krawędzi.</summary>
+    public bool HasTwoRows => secondRow && slots.Count > 0 && (secondRowOpen || rows.Contains(1));
+
+    /// <summary>Rząd każdej pozycji (0 = górny).</summary>
+    public ReadOnlySpan<int> Rows => rows;
+
+    /// <summary>Rząd na wysokości <paramref name="screenY"/>.</summary>
+    public int RowAtScreen(float screenY) => HasTwoRows ? TwoRows.RowAt((screenY - winY - lastOffY - topGap) / s, M) : 0;
+
+    /// <summary>Położenie kursora (od środka paska), od którego rozsuwają się ikony rzędu.</summary>
+    public void SetWaveAnchor(int row, float x)
+    {
+        if (row == 0) anchorTop = x; else anchorBottom = x;
+    }
+
+    /// <summary>Środki spoczynkowe w układzie, którego teraz używa pasek.</summary>
+    public void RestCenters(Span<float> output)
+    {
+        if (HasTwoRows) TwoRows.Rest(kinds, rows, M, output);
+        else BarLayout.Compute(kinds, Ones(), M, output);
+    }
+
+    /// <summary>Środki z ostatniej klatki liczone od środka paska – start przeciągania w dwóch rzędach.</summary>
+    public float[] CentersFromMiddle()
+    {
+        float shift = (lastOrigin - winW / 2f) / s;
+        return centers.Select(c => c + shift).ToArray();
+    }
+
+    private float[] Ones()
+    {
+        var a = new float[kinds.Length];
+        Array.Fill(a, 1f);
+        return a;
     }
 
     public BarItem? ItemAtIndex(int i) => i >= 0 && i < slots.Count ? slots[i].Item : null;
@@ -515,8 +603,26 @@ internal sealed unsafe class BarWindow : IDisposable
             const SET_WINDOW_POS_FLAGS f = SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE | SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_NOREDRAW;
             PInvoke.SetWindowPos(content, HWND.Null, winX, winY, winW, winH, f);
         }
-        float barWdip;
-        if (centersDip.Length == kinds.Length && kinds.Length > 0)
+        bool two = HasTwoRows;
+        SetTall(two);
+        int h = two ? barTallH : barH;
+        float barWdip, leftDip = 0;
+        if (two)
+        {
+            float right;
+            if (centersDip.Length == kinds.Length)
+            {
+                centersDip.CopyTo(centers);
+                right = (widthDip > 0 ? widthDip : TwoRows.Rest(kinds, rows, M, scratch)) / 2;
+                leftDip = -right;
+            }
+            else
+            {
+                (leftDip, right) = TwoRows.Wave(kinds, rows, scales, anchorTop, anchorBottom, M, centers);
+            }
+            barWdip = right - leftDip;
+        }
+        else if (centersDip.Length == kinds.Length && kinds.Length > 0)
         {
             barWdip = widthDip > 0 ? widthDip : BarWidthDip(scales, scratch); // luka z zewnątrz poszerza pasek
             centersDip.CopyTo(centers);
@@ -526,7 +632,8 @@ internal sealed unsafe class BarWindow : IDisposable
             barWdip = BarWidthDip(scales, centers);
         }
         int barW = (int)Math.Round(barWdip * s);
-        int barLeft = (winW - barW) / 2;
+        int barLeft = two ? (int)Math.Round(winW / 2f + leftDip * s) : (winW - barW) / 2;
+        float origin = two ? winW / 2f : barLeft;
         int hideDist = winH;
         int offY = (int)Math.Round(-(1 - Math.Clamp(slide01, 0, 1)) * hideDist);
 
@@ -539,20 +646,19 @@ internal sealed unsafe class BarWindow : IDisposable
         bgM->SetTransform(&mm);
         bgR->SetOffsetX(barLeft + barW - (2 * capPx + 1)); bgR->SetOffsetY(topGap);
         noiseVisual->SetOffsetX(barLeft); noiseVisual->SetOffsetY(topGap);
-        var nc = new D2D_RECT_F { left = capPx, top = 0, right = Math.Max(capPx, barW - capPx), bottom = barH };
+        var nc = new D2D_RECT_F { left = capPx, top = 0, right = Math.Max(capPx, barW - capPx), bottom = h };
         noiseVisual->SetClip(&nc);
 
         // kafelki
-        float tileTop = topGap + M.PadY * s;
-        float maxBottom = tileTop + restPx;
+        float maxBottom = 0;
         tileRects.Clear();
-        lastBarLeft = barLeft;
+        lastOrigin = origin;
         lastOffY = offY;
-        lastTileTop = tileTop;
         for (int i = 0; i < slots.Count; i++)
         {
             var slot = slots[i];
-            float cx = barLeft + centers[i] * s;
+            float cx = origin + centers[i] * s;
+            float tileTop = topGap + (two ? TwoRows.TileTop(rows[i], slot.Kind == SlotKind.Separator ? 1 : scales[i], M) : M.PadY) * s;
             if (i == hiddenIndex)
             {
                 if (!slot.Hidden) { slot.Visual->SetContent(null); slot.Hidden = true; }
@@ -603,27 +709,29 @@ internal sealed unsafe class BarWindow : IDisposable
         Rectangle labelRect = Rectangle.Empty;
         if (labelIndex >= 0 && labelIndex < slots.Count)
         {
-            float cx = barLeft + centers[labelIndex] * s;
+            float cx = origin + centers[labelIndex] * s;
             float size = M.BaseSize * scales[labelIndex] * s;
-            int lx = (int)Math.Round(cx - labelW / 2f), ly = (int)Math.Round(tileTop + size + 6 * s);
+            // podpis górnego rzędu idzie pod cały pasek, żeby nie zasłaniał dolnych ikon
+            float under = !two ? topGap + M.PadY * s + size
+                : rows[labelIndex] == 0 ? topGap + h
+                : topGap + TwoRows.TileTop(1, scales[labelIndex], M) * s + size;
+            int lx = (int)Math.Round(cx - labelW / 2f), ly = (int)Math.Round(under + 6 * s);
             labelVisual->SetOffsetX(lx);
             labelVisual->SetOffsetY(ly);
             labelRect = new Rectangle(lx, ly + offY, labelW, labelH);
         }
 
         // regiony: tło (kształt paska) i treść (obszar kliku)
-        var hit = Rectangle.FromLTRB(barLeft, 0, barLeft + barW, Math.Max(topGap + barH, (int)Math.Ceiling(maxBottom + 2)) + offY);
+        var hit = Rectangle.FromLTRB(barLeft, 0, barLeft + barW, Math.Max(topGap + h, (int)Math.Ceiling(maxBottom + 2)) + offY);
         if (hit.Bottom < 0) hit = Rectangle.Empty;
-        HitRegion.Build(Rectangle.FromLTRB(barLeft, 0, barLeft + barW, topGap + barH + offY),
+        HitRegion.Build(Rectangle.FromLTRB(barLeft, 0, barLeft + barW, topGap + h + offY),
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(tileRects), regionRects);
         UpdateContentRegion(labelRect);
 
-        BarScreenBounds = new RectangleF(winX + barLeft, winY + topGap + offY, barW, barH);
+        BarScreenBounds = new RectangleF(winX + barLeft, winY + topGap + offY, barW, h);
         var hitAll = labelRect.IsEmpty ? hit : Rectangle.Union(hit, labelRect);
         HitScreenBounds = new RectangleF(winX + hitAll.Left, winY + Math.Max(0, hitAll.Top), hitAll.Width, Math.Max(0, hitAll.Bottom - Math.Max(0, hitAll.Top)));
-        var restScales = new float[kinds.Length];
-        Array.Fill(restScales, 1f);
-        float restW = BarWidthDip(restScales, new float[kinds.Length]) * s;
+        float restW = (two ? TwoRows.Rest(kinds, rows, M, scratch) : BarWidthDip(Ones(), scratch)) * s;
         RestZone = (winX + (winW - restW) / 2, winX + (winW + restW) / 2);
 
         g.DComp->Commit();
@@ -705,6 +813,8 @@ internal sealed unsafe class BarWindow : IDisposable
     /// <summary>Indeks pozycji pod punktem okna treści (px), albo -1.</summary>
     public int ItemAtClient(int x, int y)
     {
+        if (HasTwoRows)
+            return TwoRows.IndexAt(kinds, rows, centers, lastScales, M, RowAtScreen(winY + y), (x - winW / 2f) / s);
         float barWdip = BarWidthDip(lastScales, centers);
         int barW = (int)Math.Round(barWdip * s);
         int barLeft = (winW - barW) / 2;
@@ -718,6 +828,7 @@ internal sealed unsafe class BarWindow : IDisposable
     /// <summary>Środek pozycji w px ekranu wzdłuż X przy obecnych skalach (dla fali powiększenia).</summary>
     public float ScreenToBarDip(float screenX)
     {
+        if (HasTwoRows) return (screenX - winX - winW / 2f) / s;
         float barWdip = BarWidthDip(lastScales, scratch); // nie nadpisuje środków (w trakcie przesuwania są podane z zewnątrz)
         float barLeft = (winW - barWdip * s) / 2f;
         return (screenX - winX - barLeft) / s;

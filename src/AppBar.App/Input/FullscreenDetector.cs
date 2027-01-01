@@ -44,13 +44,16 @@ internal sealed unsafe class FullscreenDetector : IDisposable
 
     public static bool IsFullscreen(MonitorInfo monitor)
     {
-        if (PInvoke.SHQueryUserNotificationState(out var state).Succeeded &&
-            state is QUERY_USER_NOTIFICATION_STATE.QUNS_BUSY
-                  or QUERY_USER_NOTIFICATION_STATE.QUNS_RUNNING_D3D_FULL_SCREEN
-                  or QUERY_USER_NOTIFICATION_STATE.QUNS_PRESENTATION_MODE)
-            return true;
-
         var fg = PInvoke.GetForegroundWindow();
+        if (PInvoke.SHQueryUserNotificationState(out var state).Succeeded)
+        {
+            if (state == QUERY_USER_NOTIFICATION_STATE.QUNS_PRESENTATION_MODE) return true;
+            // ten stan jest wspólny dla wszystkich ekranów: gra na innym monitorze nie blokuje paska na tym
+            if (state is QUERY_USER_NOTIFICATION_STATE.QUNS_BUSY or QUERY_USER_NOTIFICATION_STATE.QUNS_RUNNING_D3D_FULL_SCREEN &&
+                (fg.IsNull || !PInvoke.GetWindowRect(fg, out var w) || monitor.Shows(Rectangle.FromLTRB(w.left, w.top, w.right, w.bottom))))
+                return true;
+        }
+
         if (fg.IsNull || fg == PInvoke.GetDesktopWindow() || fg == PInvoke.GetShellWindow()) return false;
         if (IsShellClass(fg)) return false;
 

@@ -14,7 +14,7 @@ public enum BarVisibility
     Lingering,
 }
 
-public readonly record struct EdgeTriggerOptions(int RevealDelayMs = 150, int HideDelayMs = 350, float ZoneHeightPx = 2)
+public readonly record struct EdgeTriggerOptions(int RevealDelayMs = 150, int HideDelayMs = 350, float ZoneHeightPx = 2, bool HotkeyOnly = false)
 {
     public EdgeTriggerOptions() : this(150) { }
 }
@@ -30,6 +30,7 @@ public sealed class EdgeTrigger(EdgeTriggerOptions options)
     private RectangleF? bar;
     private bool fullscreen, pinned;
     private bool suppressedUntilLeave;
+    private bool opened; // tryb skrótu: otwarty skrótem (przypięcie na chwilę niczego nie zmienia)
     private long deadline;
 
     public BarVisibility State { get; private set; } = BarVisibility.Hidden;
@@ -51,7 +52,7 @@ public sealed class EdgeTrigger(EdgeTriggerOptions options)
     public void SetFullscreen(bool value)
     {
         fullscreen = value;
-        if (value && !pinned) State = BarVisibility.Hidden;
+        if (value && !pinned && !options.HotkeyOnly) State = BarVisibility.Hidden;
     }
 
     /// <summary>Przeciąganie pliku: reguły wysuwania te same, tylko kliknięć nie ma.</summary>
@@ -64,11 +65,20 @@ public sealed class EdgeTrigger(EdgeTriggerOptions options)
     {
         pinned = value;
         if (value) State = BarVisibility.Shown;
+        else if (options.HotkeyOnly) State = opened ? BarVisibility.Shown : BarVisibility.Hidden;
+    }
+
+    /// <summary>Skrót klawiszowy: otwiera schowany pasek i chowa otwarty.</summary>
+    public void Toggle()
+    {
+        if (!options.HotkeyOnly) return;
+        opened = !opened;
+        if (!pinned) State = opened ? BarVisibility.Shown : BarVisibility.Hidden;
     }
 
     public void OnMouseMove(float x, float y, long nowMs)
     {
-        if (pinned) return;
+        if (pinned || options.HotkeyOnly) return;
         bool inZone = InZone(x, y);
         if (!inZone) suppressedUntilLeave = false;
 
@@ -100,6 +110,7 @@ public sealed class EdgeTrigger(EdgeTriggerOptions options)
     /// <summary>Schowaj od razu (np. po uruchomieniu programu); kursor musi opuścić strefę, zanim pasek znów się wysunie.</summary>
     public void HideNow()
     {
+        opened = false;
         if (pinned) return;
         State = BarVisibility.Hidden;
         suppressedUntilLeave = true;
